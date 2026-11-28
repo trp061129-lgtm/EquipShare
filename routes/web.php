@@ -1,0 +1,93 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EquipmentController;
+use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\LoanController;
+use App\Http\Controllers\DevolutionController;
+use App\Http\Controllers\UnavailabilityController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Middleware\AdminMiddleware;
+
+// Página Inicial Pública
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Rotas de Login, Logout e Registrar
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
+Route::post('/register', [AuthController::class, 'register']);
+
+Route::middleware(['auth'])->group(function () {
+    // Terminar Sessão
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Editar Perfil
+    Route::get('users/{user}/profile', [UserController::class, 'edit'])->name('users.edit');
+    Route::post('users/{user}', [UserController::class, 'update'])->name('users.update');
+
+    // Listagem e visualização pública/geral de equipamentos
+    Route::get('equipment', [EquipmentController::class, 'index'])->name('equipment.index');
+    Route::get('equipment/{equipment}', [EquipmentController::class, 'show'])->name('equipment.show');
+
+    // Gestão de Reservas (utilizadores criam e consultam as suas)
+    Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
+    Route::get('reservation', [ReservationController::class, 'create'])->name('reservations.create');
+    Route::post('reservations', [ReservationController::class, 'store'])->name('reservations.store');
+});
+
+// Grupo protegido apenas para Administradores
+Route::middleware(['auth', 'can:access-admin'])->group(function () {
+
+    // Dashboard geral
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // --- Gestão Avançada de Equipamentos (Criar, Editar, Apagar) ---
+    Route::get('equipment', [EquipmentController::class, 'create'])->name('equipment.create');
+    Route::post('equipment', [EquipmentController::class, 'store'])->name('equipment.store');
+    Route::get('equipment/{equipment}', [EquipmentController::class, 'edit'])->name('equipment.edit');
+    Route::put('equipment/{equipment}', [EquipmentController::class, 'update'])->name('equipment.update');
+    Route::delete('equipment/{equipment}', [EquipmentController::class, 'destroy'])->name('equipment.destroy');
+
+    // --- Aprovação de Reservas (Aceitar e Rejeitar via POST) ---
+    Route::post('reservations/{reservation}/accepted', [ReservationController::class, 'accept'])->name('reservations.accept');
+    Route::post('reservations/{reservation}/rejected', [ReservationController::class, 'reject'])->name('reservations.reject');
+
+    // --- Empréstimos (Loans) ---
+    Route::get('loans', [LoanController::class, 'index'])->name('loans.index');
+    Route::get('loan', [LoanController::class, 'create'])->name('loans.create');
+    Route::post('loans', [LoanController::class, 'store'])->name('loans.store');
+    Route::get('loans/{loan}', [LoanController::class, 'show'])->name('loans.show');
+    Route::get('loans/{loan}/edit', [LoanController::class, 'edit'])->name('loans.edit');
+    Route::post('loans/{loan}/update', [LoanController::class, 'update'])->name('loans.update');
+    Route::post('loans/{loan}/destroy', [LoanController::class, 'destroy'])->name('loans.destroy');
+
+    // --- Utilizadores (Users) ---
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::get('user', [UserController::class, 'create'])->name('users.create');
+    Route::post('users', [UserController::class, 'store'])->name('users.store');
+    Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
+    Route::post('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+    // --- Devoluções (Devolutions) ---
+    Route::get('devolutions', [DevolutionController::class, 'index'])->name('devolutions.index');
+    Route::get('devolution', [DevolutionController::class, 'create'])->name('devolutions.create');
+    Route::post('devolutions', [DevolutionController::class, 'store'])->name('devolutions.store');
+    Route::get('devolutions/{devolution}', [DevolutionController::class, 'show'])->name('devolutions.show');
+    Route::get('devolutions/{devolution}', [DevolutionController::class, 'edit'])->name('devolutions.edit');
+    Route::put('devolutions/{devolution}', [DevolutionController::class, 'update'])->name('devolutions.update');
+    Route::post('devolutions/{devolution}', [DevolutionController::class, 'destroy'])->name('devolutions.destroy');
+
+    // --- Manutenção / Indisponibilidades (Unavailabilities) ---
+    Route::get('unavailabilities', [UnavailabilityController::class, 'index'])->name('unavailabilities.index');
+    Route::get('unavailabilitie', [UnavailabilityController::class, 'create'])->name('unavailabilities.create');
+    Route::post('unavailabilities', [UnavailabilityController::class, 'store'])->name('unavailabilities.store');
+    Route::get('unavailabilities/{unavailability}', [UnavailabilityController::class, 'show'])->name('unavailabilities.show');
+    Route::get('unavailability/{unavailability}', [UnavailabilityController::class, 'edit'])->name('unavailabilities.edit');
+    Route::put('unavailabilities/{unavailability}', [UnavailabilityController::class, 'update'])->name('unavailabilities.update');
+    Route::post('unavailabilities/{unavailability}', [UnavailabilityController::class, 'destroy'])->name('unavailabilities.destroy');
+
+});
