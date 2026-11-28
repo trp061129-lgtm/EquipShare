@@ -50,7 +50,7 @@
                 <div class="card border-0 shadow-sm bg-danger text-white">
                     <div class="card-body">
                         <h5 class="card-title text-white-50">Em Manutenção</h5>
-                        <h2 class="fw-bold mb-0">{{ $maintenanceEquipment }}</h2>
+                        <h2 class="fw-bold mb-0">{{ $maintenanceEquipment ?? 0 }}</h2>
                         <small>Indisponíveis temporariamente</small>
                     </div>
                 </div>

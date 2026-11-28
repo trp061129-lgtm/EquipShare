@@ -46,9 +46,9 @@ Route::middleware(['auth', 'can:access-admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // --- Gestão Avançada de Equipamentos (Criar, Editar, Apagar) ---
-    Route::get('equipment', [EquipmentController::class, 'create'])->name('equipment.create');
+    Route::get('equipment/create', [EquipmentController::class, 'create'])->name('equipment.create');
+    Route::get('equipment/{equipment}/edit', [EquipmentController::class, 'edit'])->name('equipment.edit');
     Route::post('equipment', [EquipmentController::class, 'store'])->name('equipment.store');
-    Route::get('equipment/{equipment}', [EquipmentController::class, 'edit'])->name('equipment.edit');
     Route::put('equipment/{equipment}', [EquipmentController::class, 'update'])->name('equipment.update');
     Route::delete('equipment/{equipment}', [EquipmentController::class, 'destroy'])->name('equipment.destroy');
 
@@ -74,20 +74,20 @@ Route::middleware(['auth', 'can:access-admin'])->group(function () {
 
     // --- Devoluções (Devolutions) ---
     Route::get('devolutions', [DevolutionController::class, 'index'])->name('devolutions.index');
-    Route::get('devolution', [DevolutionController::class, 'create'])->name('devolutions.create');
+    Route::get('devolutions/create', [DevolutionController::class, 'create'])->name('devolutions.create');
     Route::post('devolutions', [DevolutionController::class, 'store'])->name('devolutions.store');
     Route::get('devolutions/{devolution}', [DevolutionController::class, 'show'])->name('devolutions.show');
-    Route::get('devolutions/{devolution}', [DevolutionController::class, 'edit'])->name('devolutions.edit');
+    Route::get('devolutions/{devolution}/edit', [DevolutionController::class, 'edit'])->name('devolutions.edit');
     Route::put('devolutions/{devolution}', [DevolutionController::class, 'update'])->name('devolutions.update');
-    Route::post('devolutions/{devolution}', [DevolutionController::class, 'destroy'])->name('devolutions.destroy');
+    Route::delete('devolutions/{devolution}', [DevolutionController::class, 'destroy'])->name('devolutions.destroy');
 
     // --- Manutenção / Indisponibilidades (Unavailabilities) ---
     Route::get('unavailabilities', [UnavailabilityController::class, 'index'])->name('unavailabilities.index');
-    Route::get('unavailabilitie', [UnavailabilityController::class, 'create'])->name('unavailabilities.create');
+    Route::get('unavailabilities/create', [UnavailabilityController::class, 'create'])->name('unavailabilities.create');
     Route::post('unavailabilities', [UnavailabilityController::class, 'store'])->name('unavailabilities.store');
     Route::get('unavailabilities/{unavailability}', [UnavailabilityController::class, 'show'])->name('unavailabilities.show');
-    Route::get('unavailability/{unavailability}', [UnavailabilityController::class, 'edit'])->name('unavailabilities.edit');
+    Route::get('unavailabilities/{unavailability}/edit', [UnavailabilityController::class, 'edit'])->name('unavailabilities.edit');
     Route::put('unavailabilities/{unavailability}', [UnavailabilityController::class, 'update'])->name('unavailabilities.update');
-    Route::post('unavailabilities/{unavailability}', [UnavailabilityController::class, 'destroy'])->name('unavailabilities.destroy');
+    Route::delete('unavailabilities/{unavailability}', [UnavailabilityController::class, 'destroy'])->name('unavailabilities.destroy');
 
 });

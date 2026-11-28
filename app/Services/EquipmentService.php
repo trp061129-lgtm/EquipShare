@@ -9,7 +9,7 @@ class EquipmentService
     /**
      * Get filtered equipments based on search and filter criteria.
      */
-    public function getFilteredEquipments(?string $search, ?string $category, ?string $status): array
+    public function getFilteredEquipments(?string $search, ?string $category, ?string $status)
     {
         $query = Equipment::query();
 
@@ -37,7 +37,7 @@ class EquipmentService
     /**
      * Get unique categories.
      */
-    public function getCategories(): array
+    public function getCategories()
     {
         return Equipment::select('category')->distinct()->pluck('category');
     }
@@ -45,7 +45,7 @@ class EquipmentService
     /**
      * Count equipments by status.
      */
-    public function getCountsByStatus(): array
+    public function getCountsByStatus()
     {
         return [
             'available' => Equipment::where('status', 'available')->count(),
@@ -58,7 +58,7 @@ class EquipmentService
     /**
      * Get featured equipments.
      */
-    public function getFeaturedEquipments(int $limit = 6): array
+    public function getFeaturedEquipments(int $limit = 6)
     {
         return Equipment::where('status', 'available')->take($limit)->get();
     }

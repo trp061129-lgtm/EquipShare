@@ -20,6 +20,6 @@ class Unavailability extends Model
     // Relação: Uma indisponibilidade pertence a um equipamento
     public function equipment()
     {
-        return $this->belongsTo(Equipment::class);
+        return $this->belongsTo(Equipment::class, 'serial_number', 'serial_number');
     }
 }
