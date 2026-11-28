@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use \Illuminate\Auth\Events\Registered;
+use Illuminate\Http\Request;
+use Illuminate\Auth\Events\Registered;
 use App\Http\Requests\AuthRequest;
 use App\Http\Requests\RegistrationRequest;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
@@ -100,7 +100,7 @@ class AuthController extends Controller
 
         $user = $this->userService->createUser($validated);
 
-        event(new Registered($user));
+        // event(new Registered($user));
 
         Auth::login($user);
 
