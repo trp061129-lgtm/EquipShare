@@ -24,6 +24,7 @@
                     <div class="card-body">
                         <form action="{{ route('users.update', $user->id) }}" method="POST">
                             @csrf
+                            @method('PUT')
                             <!-- Nome -->
                             <div class="mb-3">
                                 <label for="name" class="form-label fw-semibold">Nome Completo <span class="text-danger">*</span></label>
@@ -59,6 +60,19 @@
                             <div class="mb-4">
                                 <label for="password_confirmation" class="form-label fw-semibold">Confirmar Nova Palavra-passe</label>
                                 <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" placeholder="Repita a nova palavra-passe">
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Verificação em dois passos (2FA) -->
+                            <div class="mb-4">
+                                <input type="hidden" name="two_factor_enabled" value="0">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="two_factor_enabled" name="two_factor_enabled" value="1"
+                                        {{ old('two_factor_enabled', $user->two_factor_enabled) ? 'checked' : '' }}>
+                                    <label class="form-check-label fw-semibold" for="two_factor_enabled">Verificação em dois passos</label>
+                                </div>
+                                <div class="form-text">Ao iniciar sessão, será enviado um código para o seu email ({{ $user->email }}).</div>
                             </div>
 
                             <!-- Botões de Ação -->

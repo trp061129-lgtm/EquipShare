@@ -22,4 +22,12 @@ class Unavailability extends Model
     {
         return $this->belongsTo(Equipment::class, 'serial_number', 'serial_number');
     }
+
+    protected function casts(): array
+    {
+        return [
+            'start_date' => 'datetime',
+            'end_date' => 'datetime',
+        ];
+    }
 }

@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use App\Models\Devolution;
+use App\Http\Requests\DevolutionRequest;
+use App\Http\Resources\DevolutionResource;
 use Illuminate\Http\JsonResponse;
 
 class DevolutionController extends Controller
@@ -22,42 +26,29 @@ class DevolutionController extends Controller
             });
         }
 
-        return response()->json($query->get());
+        return DevolutionResource::collection($query->get())->response();
     }
 
     public function show(Devolution $devolution): JsonResponse
     {
-        return response()->json($devolution);
+        return (new DevolutionResource($devolution))->response();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(DevolutionRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'loan_id' => 'required|exists:loans,id',
-            'returned_at' => 'nullable|date',
-            'condition_on_return' => 'required|string',
-            'observations' => 'nullable|string',
-            'received_by_user_id' => 'nullable|exists:users,id',
-        ]);
+        $data = $request->validated();
+        $data['received_by_user_id'] ??= $request->user()->id;
 
-        $devolution = Devolution::create($validated);
+        $devolution = Devolution::create($data);
 
-        return response()->json($devolution, 201);
+        return (new DevolutionResource($devolution))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, Devolution $devolution): JsonResponse
+    public function update(DevolutionRequest $request, Devolution $devolution): JsonResponse
     {
-        $validated = $request->validate([
-            'loan_id' => 'required|exists:loans,id',
-            'returned_at' => 'nullable|date',
-            'condition_on_return' => 'required|string',
-            'observations' => 'nullable|string',
-            'received_by_user_id' => 'nullable|exists:users,id',
-        ]);
+        $devolution->update($request->validated());
 
-        $devolution->update($validated);
-
-        return response()->json($devolution->fresh());
+        return (new DevolutionResource($devolution->fresh()))->response();
     }
 
     public function destroy(Devolution $devolution): JsonResponse

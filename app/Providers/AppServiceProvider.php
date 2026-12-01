@@ -15,8 +15,14 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Administrador: acesso total
         Gate::define('access-admin', function (User $user): bool {
             return $user->isAdmin();
+        });
+
+        // Devoluções e indisponibilidades: Administrador ou Gestor/Técnico
+        Gate::define('manage-maintenance', function (User $user): bool {
+            return $user->isAdmin() || $user->isManager();
         });
     }
 }

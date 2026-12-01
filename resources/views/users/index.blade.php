@@ -38,6 +38,8 @@
                                 <td>
                                     @if($user->isAdmin())
                                         <span class="badge bg-danger">Administrador</span>
+                                    @elseif($user->isManager())
+                                        <span class="badge bg-warning text-dark">Gestor/Técnico</span>
                                     @else
                                         <span class="badge bg-secondary">Utilizador Comum</span>
                                     @endif
@@ -48,10 +50,10 @@
                                         👁️
                                     </a>
 
-                                    <!-- Botão Apagar (POST - sem @method('DELETE')) -->
+                                    <!-- Botão Apagar (DELETE) -->
                                     <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Tem certeza que deseja apagar este utilizador?');">
                                         @csrf
-                                        <!-- Removido o @method('DELETE') para alinhar com a rota POST /destroy -->
+                                        @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Apagar">
                                             🗑️
                                         </button>

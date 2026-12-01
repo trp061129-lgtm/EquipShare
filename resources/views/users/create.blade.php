@@ -18,7 +18,7 @@
             <div class="col-md-8">
                 <div class="card shadow-sm border-0">
                     <div class="card-header bg-dark text-white fw-bold py-3">
-                        📝 Dados do Novo Administrador
+                        📝 Dados do Novo Utilizador
                     </div>
 
                     <div class="card-body">
@@ -58,15 +58,22 @@
                                 <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required placeholder="Repita a palavra-passe">
                             </div>
 
-                            <!-- Nota informativa -->
-                            <div class="alert alert-warning py-2 small mb-4">
-                                ⚠️ Esta conta será criada com o papel de <strong>Administrador</strong>, tendo acesso total à gestão de equipamentos e utilizadores.
+                            <!-- Perfil -->
+                            <div class="mb-4">
+                                <label for="role" class="form-label fw-semibold">Perfil <span class="text-danger">*</span></label>
+                                <select class="form-select @error('role') is-invalid @enderror" id="role" name="role" required>
+                                    <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Administrador — acesso total</option>
+                                    <option value="manager" {{ old('role') === 'manager' ? 'selected' : '' }}>Gestor/Técnico — devoluções e manutenção</option>
+                                </select>
+                                @error('role')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <!-- Botões de Ação -->
                             <div class="d-flex justify-content-end gap-2">
                                 <a href="{{ route('users.index') }}" class="btn btn-secondary fw-semibold">Cancelar</a>
-                                <button type="submit" class="btn btn-primary fw-semibold">💾 Registar Administrador</button>
+                                <button type="submit" class="btn btn-primary fw-semibold">💾 Registar Utilizador</button>
                             </div>
                         </form>
                     </div>

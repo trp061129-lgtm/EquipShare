@@ -21,7 +21,7 @@ class DevolutionResource extends JsonResource
             'condition_on_return' => $this->condition_on_return,
             'observations' => $this->observations,
             'received_by_user_id' => $this->received_by_user_id,
-            'user_name' => $this->relationLoaded('receivedByUser') ? $this->receivedByUser->name : null,
+            'user_name' => $this->relationLoaded('receiver') ? $this->receiver?->name : null,
             'created_at' => $this->created_at->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),
         ];

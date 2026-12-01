@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Equipment;
 use App\Services\EquipmentService;
+use App\Http\Requests\EquipmentRequest;
 
 class EquipmentController extends Controller
 {
@@ -32,17 +33,9 @@ class EquipmentController extends Controller
         return view('equipment.create');
     }
 
-    public function store(Request $request)
+    public function store(EquipmentRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'serial_number' => 'nullable|string|unique:equipment',
-            'category' => 'nullable|string',
-            'status' => 'required|string',
-        ]);
-
-        Equipment::create($validated);
+        Equipment::create($request->validated());
 
         return redirect()->route('equipment.index')->with('success', 'Equipamento criado com sucesso.');
     }
@@ -57,17 +50,9 @@ class EquipmentController extends Controller
         return view('equipment.edit', compact('equipment'));
     }
 
-    public function update(Request $request, Equipment $equipment)
+    public function update(EquipmentRequest $request, Equipment $equipment)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'serial_number' => 'nullable|string|unique:equipment,serial_number,' . $equipment->id,
-            'category' => 'nullable|string',
-            'status' => 'required|string',
-        ]);
-
-        $equipment->update($validated);
+        $equipment->update($request->validated());
 
         return redirect()->route('equipment.index')->with('success', 'Equipamento atualizado com sucesso.');
     }

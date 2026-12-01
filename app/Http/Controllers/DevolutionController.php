@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Devolution;
 use App\Models\Loan;
-use Illuminate\Http\Request;
+use App\Http\Requests\DevolutionRequest;
 
 class DevolutionController extends Controller
 {
@@ -20,15 +20,10 @@ class DevolutionController extends Controller
         return view('devolutions.create', compact('activeLoans'));
     }
 
-    public function store(Request $request)
+    public function store(DevolutionRequest $request)
     {
-        $validated = $request->validate([
-            'loan_id' => 'required|exists:loans,id',
-            'returned_at' => 'required|date',
-            'condition_on_return' => 'required|string',
-            'observations' => 'nullable|string',
-        ]);
-
+        $validated = $request->validated();
+        // Quem regista a devolução é sempre o admin autenticado
         $validated['received_by_user_id'] = auth()->id();
 
         $devolution = Devolution::create($validated);
@@ -54,14 +49,10 @@ class DevolutionController extends Controller
         return view('devolutions.edit', compact('devolution'));
     }
 
-    public function update(Request $request, Devolution $devolution)
+    public function update(DevolutionRequest $request, Devolution $devolution)
     {
-        $validated = $request->validate([
-            'condition_on_return' => 'required|string',
-            'observations' => 'nullable|string',
-        ]);
-
-        $devolution->update($validated);
+        // Na edição só se alteram a condição e as observações
+        $devolution->update($request->safe()->only(['condition_on_return', 'observations']));
 
         return redirect()->route('devolutions.index')->with('success', 'Devolução atualizada com sucesso.');
     }

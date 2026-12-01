@@ -1,11 +1,9 @@
 <?php
 
+use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
-use Illuminate\Support\Facades\Gate;
-use App\Models\User;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,17 +13,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // API middleware - Configure Sanctum for browser and SPA requests
-        $middleware->api(
-            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
-            'stateful:auth.token,sanctum_token',
-        );
-
-        // Trust proxy headers for API rate limiting
+        // Sanctum: permite autenticação por sessão em pedidos vindos do próprio frontend
         $middleware->statefulApi();
 
-        // Redirect Admins to dashboard (optional middleware group)
-        $middleware->redirectGuestsTo('/login');;
+        // Alias para o middleware de administrador (usado em routes/api.php)
+        $middleware->alias([
+            'admin' => AdminMiddleware::class,
+        ]);
+
+        // Utilizadores não autenticados são enviados para o login
+        $middleware->redirectGuestsTo('/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

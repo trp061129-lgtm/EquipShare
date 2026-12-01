@@ -17,7 +17,7 @@ class LoanFactory extends Factory
         return [
             'reservation_id' => null,
             'user_id' => User::factory(),
-            'serial_number' => Equipment::factory()->create()->serial_number,
+            'serial_number' => fn () => Equipment::factory()->create()->serial_number,
             'borrowed_at' => $borrowedAt,
             'expected_return_at' => $expectedReturn,
             'status' => fake()->randomElement(['active', 'returned', 'overdue'])

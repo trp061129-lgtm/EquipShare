@@ -38,4 +38,12 @@ class Loan extends Model
     {
         return $this->hasOne(Devolution::class);
     }
+
+    protected function casts(): array
+    {
+        return [
+            'borrowed_at' => 'datetime',
+            'expected_return_at' => 'datetime',
+        ];
+    }
 }

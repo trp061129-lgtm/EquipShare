@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use App\Models\Equipment;
+use App\Http\Requests\EquipmentRequest;
+use App\Http\Resources\EquipmentResource;
 use Illuminate\Http\JsonResponse;
 
 class EquipmentController extends Controller
@@ -27,42 +31,28 @@ class EquipmentController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        return response()->json($query->get());
+        return EquipmentResource::collection($query->get())->response();
     }
 
     public function show(Equipment $equipment): JsonResponse
     {
-        return response()->json($equipment);
+        return (new EquipmentResource($equipment))->response();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(EquipmentRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'serial_number' => 'nullable|string|unique:equipment',
-            'category' => 'nullable|string',
-            'status' => 'required|string',
-        ]);
+        $data = $request->validated();
 
-        $equipment = Equipment::create($validated);
+        $equipment = Equipment::create($data);
 
-        return response()->json($equipment, 201);
+        return (new EquipmentResource($equipment))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, Equipment $equipment): JsonResponse
+    public function update(EquipmentRequest $request, Equipment $equipment): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'serial_number' => 'nullable|string|unique:equipment,serial_number,' . $equipment->id,
-            'category' => 'nullable|string',
-            'status' => 'required|string',
-        ]);
+        $equipment->update($request->validated());
 
-        $equipment->update($validated);
-
-        return response()->json($equipment->fresh());
+        return (new EquipmentResource($equipment->fresh()))->response();
     }
 
     public function destroy(Equipment $equipment): JsonResponse

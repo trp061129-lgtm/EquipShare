@@ -20,9 +20,9 @@ class LoanResource extends JsonResource
             'user_id' => $this->user_id,
             'serial_number' => $this->serial_number,
             'borrowed_at' => $this->borrowed_at->toIso8601String(),
-            'expected_return_at' => $this->expected_return_at,
+            'expected_return_at' => $this->expected_return_at?->toIso8601String(),
             'status' => $this->status,
-            'equipment_name' => $this->serial_number ? null : null, // Will be set in relation
+            'equipment_name' => $this->relationLoaded('equipment') ? $this->equipment?->name : null,
             'created_at' => $this->created_at->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),
         ];

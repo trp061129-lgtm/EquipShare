@@ -27,4 +27,11 @@ class Devolution extends Model
     {
         return $this->belongsTo(User::class, 'received_by_user_id');
     }
+
+    protected function casts(): array
+    {
+        return [
+            'returned_at' => 'datetime',
+        ];
+    }
 }

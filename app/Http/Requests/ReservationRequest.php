@@ -2,45 +2,53 @@
 
 namespace App\Http\Requests;
 
+use App\Services\EquipmentService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ReservationRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
-        $isUpdate = $this->route('reservation') !== null;
-        
         return [
-            'serial_number' => ['required', 'string'],
+            'serial_number' => ['required', 'string', 'exists:equipment,serial_number'],
             'requested_start_date' => ['required', 'date', 'after_or_equal:today'],
             'requested_end_date' => ['required', 'date', 'after:requested_start_date'],
-            'status' => ['nullable', 'string'],
+            'status' => ['nullable', Rule::in(['pending', 'approved', 'rejected', 'canceled'])],
             'notes' => ['nullable', 'string'],
             'user_id' => ['nullable', 'exists:users,id'],
         ];
     }
 
     /**
-     * Configure the validator instance.
-     *
-     * @param  \Illuminate\Validation\Validator  $validator
-     * @return \Illuminate\Validation\Validator
+     * RF07: impede reservas em datas em que o equipamento já está ocupado.
      */
-    public function withValidator($validator)
+    public function after(): array
     {
-        // Add custom validation logic here if needed
+        return [
+            function (Validator $validator) {
+                // Só verifica conflitos se os campos base forem válidos
+                if ($validator->errors()->hasAny(['serial_number', 'requested_start_date', 'requested_end_date'])) {
+                    return;
+                }
+
+                $conflict = app(EquipmentService::class)->findConflict(
+                    $this->input('serial_number'),
+                    $this->date('requested_start_date'),
+                    $this->date('requested_end_date'),
+                    $this->route('reservation')?->id
+                );
+
+                if ($conflict) {
+                    $validator->errors()->add('requested_start_date', $conflict);
+                }
+            },
+        ];
     }
 }

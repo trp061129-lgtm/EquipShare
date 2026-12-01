@@ -18,6 +18,11 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // Rotas de Login, Logout e Registrar
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
+
+// Verificação em dois passos (2FA) - limitada a poucas tentativas por minuto
+Route::get('/two-factor', [AuthController::class, 'showTwoFactorForm'])->name('two-factor.show');
+Route::post('/two-factor', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:5,1')->name('two-factor.verify');
+Route::post('/two-factor/resend', [AuthController::class, 'resendTwoFactor'])->middleware('throttle:3,1')->name('two-factor.resend');
 Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 
@@ -27,11 +32,12 @@ Route::middleware(['auth'])->group(function () {
 
     // Editar Perfil
     Route::get('users/{user}/profile', [UserController::class, 'edit'])->name('users.edit');
-    Route::post('users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
 
     // Listagem e visualização pública/geral de equipamentos
     Route::get('equipment', [EquipmentController::class, 'index'])->name('equipment.index');
-    Route::get('equipment/{equipment}', [EquipmentController::class, 'show'])->name('equipment.show');
+    // whereNumber evita que 'equipment/create' seja apanhado por esta rota
+    Route::get('equipment/{equipment}', [EquipmentController::class, 'show'])->whereNumber('equipment')->name('equipment.show');
 
     // Gestão de Reservas (utilizadores criam e consultam as suas)
     Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
@@ -55,6 +61,8 @@ Route::middleware(['auth', 'can:access-admin'])->group(function () {
     // --- Aprovação de Reservas (Aceitar e Rejeitar via POST) ---
     Route::post('reservations/{reservation}/accepted', [ReservationController::class, 'accept'])->name('reservations.accept');
     Route::post('reservations/{reservation}/rejected', [ReservationController::class, 'reject'])->name('reservations.reject');
+    Route::post('reservations/{reservation}/canceled', [ReservationController::class, 'cancel'])->name('reservations.cancel');
+    Route::post('reservations/{reservation}/loan', [ReservationController::class, 'convertToLoan'])->name('reservations.convert');
 
     // --- Empréstimos (Loans) ---
     Route::get('loans', [LoanController::class, 'index'])->name('loans.index');
@@ -70,7 +78,12 @@ Route::middleware(['auth', 'can:access-admin'])->group(function () {
     Route::get('user', [UserController::class, 'create'])->name('users.create');
     Route::post('users', [UserController::class, 'store'])->name('users.store');
     Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
-    Route::post('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+});
+
+// Grupo para Administradores e Gestores/Técnicos (devoluções e manutenção)
+Route::middleware(['auth', 'can:manage-maintenance'])->group(function () {
 
     // --- Devoluções (Devolutions) ---
     Route::get('devolutions', [DevolutionController::class, 'index'])->name('devolutions.index');

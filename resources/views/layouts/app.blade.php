@@ -40,12 +40,19 @@
                     <li class="nav-item">
                         <a class="nav-link text-warning {{ request()->routeIs('loans.*') ? 'active fw-bold' : '' }}" href="{{ route('loans.index') }}">Empréstimos</a>
                     </li>
+                @endif
+
+                <!-- Opções visíveis para Administradores e Gestores/Técnicos -->
+                @can('manage-maintenance')
                     <li class="nav-item">
                         <a class="nav-link text-warning {{ request()->routeIs('devolutions.*') ? 'active fw-bold' : '' }}" href="{{ route('devolutions.index') }}">Devoluções</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link text-warning {{ request()->routeIs('unavailabilities.*') ? 'active fw-bold' : '' }}" href="{{ route('unavailabilities.index') }}">Manutenção</a>
                     </li>
+                @endcan
+
+                @if(auth()->check() && auth()->user()->isAdmin())
                     <li class="nav-item">
                         <a class="nav-link text-warning {{ request()->routeIs('users.*') ? 'active fw-bold' : '' }}" href="{{ route('users.index') }}">
                             Utilizadores
@@ -71,6 +78,8 @@
                             👤 {{ Auth::user()->name }}
                             @if(Auth::user()->isAdmin())
                                 <span class="badge bg-danger ms-1">Admin</span>
+                            @elseif(Auth::user()->isManager())
+                                <span class="badge bg-warning text-dark ms-1">Gestor</span>
                             @endif
                         </a>
 

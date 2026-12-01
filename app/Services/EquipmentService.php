@@ -3,6 +3,9 @@
 namespace App\Services;
 
 use App\Models\Equipment;
+use App\Models\Loan;
+use App\Models\Reservation;
+use App\Models\Unavailability;
 
 class EquipmentService
 {
@@ -61,5 +64,53 @@ class EquipmentService
     public function getFeaturedEquipments(int $limit = 6)
     {
         return Equipment::where('status', 'available')->take($limit)->get();
+    }
+
+    /**
+     * Verifica se o equipamento já está ocupado no intervalo [start, end] (RF04/RF07).
+     * Conta como ocupado: reservas aprovadas, empréstimos ativos/em atraso
+     * e indisponibilidades que se sobreponham ao intervalo.
+     * Devolve a mensagem do conflito, ou null se estiver livre.
+     */
+    public function findConflict(string $serialNumber, $start, $end, ?int $ignoreReservationId = null): ?string
+    {
+        $approvedReservation = Reservation::where('serial_number', $serialNumber)
+            ->where('status', 'approved')
+            ->when($ignoreReservationId, fn ($q) => $q->where('id', '!=', $ignoreReservationId))
+            ->where('requested_start_date', '<', $end)
+            ->where('requested_end_date', '>', $start)
+            ->exists();
+
+        if ($approvedReservation) {
+            return 'O equipamento já tem uma reserva aprovada nessas datas.';
+        }
+
+        // Um empréstimo em atraso continua a ocupar o equipamento até ser devolvido
+        $activeLoan = Loan::where('serial_number', $serialNumber)
+            ->whereIn('status', ['active', 'overdue'])
+            ->where('borrowed_at', '<', $end)
+            ->where(function ($q) use ($start) {
+                $q->where('expected_return_at', '>', $start)
+                    ->orWhere('status', 'overdue');
+            })
+            ->exists();
+
+        if ($activeLoan) {
+            return 'O equipamento está emprestado nessas datas.';
+        }
+
+        // Indisponibilidade sem data de fim continua em vigor
+        $unavailability = Unavailability::where('serial_number', $serialNumber)
+            ->where('start_date', '<', $end)
+            ->where(function ($q) use ($start) {
+                $q->whereNull('end_date')->orWhere('end_date', '>', $start);
+            })
+            ->exists();
+
+        if ($unavailability) {
+            return 'O equipamento está indisponível (manutenção/avaria) nessas datas.';
+        }
+
+        return null;
     }
 }

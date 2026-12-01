@@ -22,8 +22,8 @@
                 <p class="mb-2"><strong>Nome:</strong> {{ $user->name }}</p>
                 <p class="mb-2"><strong>Email:</strong> {{ $user->email }}</p>
                 <p class="mb-2"><strong>Papel (Role):</strong>
-                    <span class="badge {{ $user->role === 'admin' ? 'bg-danger' : 'bg-primary' }}">
-                        {{ ucfirst($user->role) }}
+                    <span class="badge {{ $user->isAdmin() ? 'bg-danger' : ($user->isManager() ? 'bg-warning text-dark' : 'bg-primary') }}">
+                        {{ $user->isAdmin() ? 'Administrador' : ($user->isManager() ? 'Gestor/Técnico' : 'Utilizador') }}
                     </span>
                 </p>
                 <p class="mb-0"><strong>Data de Registo:</strong> {{ $user->created_at->format('d/m/Y H:i') }}</p>
@@ -92,7 +92,7 @@
                                 <tr>
                                     <td>{{ $loan->id }}</td>
                                     <td>{{ $loan->serial_number }}</td>
-                                    <td>{{ $loan->created_at->format('d/m/Y') }}</td>
+                                    <td>{{ $loan->borrowed_at->format('d/m/Y') }}</td>
                                 </tr>
                             @endforeach
                             </tbody>

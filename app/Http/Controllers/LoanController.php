@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Loan;
 use App\Models\Equipment;
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Http\Requests\LoanRequest;
 
 class LoanController extends Controller
 {
@@ -22,15 +22,9 @@ class LoanController extends Controller
         return view('loans.create', compact('users', 'equipment'));
     }
 
-    public function store(Request $request)
+    public function store(LoanRequest $request)
     {
-        $validated = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'serial_number' => 'required|exists:equipment,serial_number',
-            'borrowed_at' => 'required|date',
-            'expected_return_at' => 'required|date|after:borrowed_at',
-        ]);
-
+        $validated = $request->validated();
         $validated['status'] = 'active';
 
         $loan = Loan::create($validated);
@@ -51,14 +45,10 @@ class LoanController extends Controller
         return view('loans.edit', compact('loan'));
     }
 
-    public function update(Request $request, Loan $loan)
+    public function update(LoanRequest $request, Loan $loan)
     {
-        $validated = $request->validate([
-            'expected_return_at' => 'required|date',
-            'status' => 'required|string',
-        ]);
-
-        $loan->update($validated);
+        // Na edição só se alteram a data prevista de entrega e o estado
+        $loan->update($request->safe()->only(['expected_return_at', 'status']));
 
         return redirect()->route('loans.index')->with('success', 'Empréstimo atualizado com sucesso.');
     }

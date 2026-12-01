@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use App\Models\Unavailability;
+use App\Http\Requests\UnavailabilityRequest;
+use App\Http\Resources\UnavailabilityResource;
 use Illuminate\Http\JsonResponse;
 
 class UnavailabilityController extends Controller
@@ -20,46 +24,28 @@ class UnavailabilityController extends Controller
             });
         }
 
-        return response()->json($query->get());
+        return UnavailabilityResource::collection($query->get())->response();
     }
 
     public function show(Unavailability $unavailability): JsonResponse
     {
-        return response()->json($unavailability);
+        return (new UnavailabilityResource($unavailability))->response();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(UnavailabilityRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'equipment_id' => 'required|exists:equipment,id',
-            'reason' => 'required|string|max:255',
-            'scheduled_start_date' => 'nullable|date',
-            'scheduled_end_date' => 'nullable|date|after:scheduled_start_date',
-            'actual_start_date' => 'nullable|date',
-            'actual_end_date' => 'nullable|date',
-            'status' => 'nullable|string',
-        ]);
+        $data = $request->validated();
 
-        $unavailability = Unavailability::create($validated);
+        $unavailability = Unavailability::create($data);
 
-        return response()->json($unavailability, 201);
+        return (new UnavailabilityResource($unavailability))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, Unavailability $unavailability): JsonResponse
+    public function update(UnavailabilityRequest $request, Unavailability $unavailability): JsonResponse
     {
-        $validated = $request->validate([
-            'equipment_id' => 'required|exists:equipment,id',
-            'reason' => 'required|string|max:255',
-            'scheduled_start_date' => 'nullable|date',
-            'scheduled_end_date' => 'nullable|date|after:scheduled_start_date',
-            'actual_start_date' => 'nullable|date',
-            'actual_end_date' => 'nullable|date',
-            'status' => 'nullable|string',
-        ]);
+        $unavailability->update($request->validated());
 
-        $unavailability->update($validated);
-
-        return response()->json($unavailability->fresh());
+        return (new UnavailabilityResource($unavailability->fresh()))->response();
     }
 
     public function destroy(Unavailability $unavailability): JsonResponse

@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use App\Models\Loan;
+use App\Http\Requests\LoanRequest;
+use App\Http\Resources\LoanResource;
 use Illuminate\Http\JsonResponse;
 
 class LoanController extends Controller
@@ -25,41 +29,29 @@ class LoanController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        return response()->json($query->get());
+        return LoanResource::collection($query->get())->response();
     }
 
     public function show(Loan $loan): JsonResponse
     {
-        return response()->json($loan);
+        return (new LoanResource($loan))->response();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(LoanRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'serial_number' => 'required|string',
-            'borrowed_at' => 'nullable|date',
-            'expected_return_at' => 'required|date',
-            'status' => 'nullable|string',
-            'user_id' => 'nullable|exists:users,id',
-        ]);
+        $data = $request->validated();
+        $data['status'] ??= 'active';
 
-        $loan = Loan::create($validated);
+        $loan = Loan::create($data);
 
-        return response()->json($loan, 201);
+        return (new LoanResource($loan))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, Loan $loan): JsonResponse
+    public function update(LoanRequest $request, Loan $loan): JsonResponse
     {
-        $validated = $request->validate([
-            'serial_number' => 'required|string',
-            'borrowed_at' => 'nullable|date',
-            'expected_return_at' => 'required|date',
-            'status' => 'nullable|string',
-        ]);
+        $loan->update($request->validated());
 
-        $loan->update($validated);
-
-        return response()->json($loan->fresh());
+        return (new LoanResource($loan->fresh()))->response();
     }
 
     public function destroy(Loan $loan): JsonResponse

@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use App\Models\User;
+use App\Http\Requests\UserRequest;
+use App\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 
@@ -10,21 +14,17 @@ class UserController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        return response()->json(User::where('email', '!=', $request->user()->email)->get());
+        return UserResource::collection(User::where('email', '!=', $request->user()->email)->get())->response();
     }
 
     public function show(User $user): JsonResponse
     {
-        return response()->json($user);
+        return (new UserResource($user))->response();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(UserRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8'],
-        ]);
+        $validated = $request->validated();
 
         $user = User::create([
             'name' => $validated['name'],
@@ -33,20 +33,16 @@ class UserController extends Controller
             'role' => 'user',
         ]);
 
-        return response()->json($user, 201);
+        return (new UserResource($user))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, User $user): JsonResponse
+    public function update(UserRequest $request, User $user): JsonResponse
     {
-        if ($user->id !== $request->user()->id && !$user->isAdministrator()) {
+        if ($user->id !== $request->user()->id && !$request->user()->isAdmin()) {
             abort(403);
         }
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'password' => ['nullable', 'string', 'min:8'],
-        ]);
+        $validated = $request->validated();
 
         $data = [
             'name' => $validated['name'],
@@ -57,14 +53,19 @@ class UserController extends Controller
             $data['password'] = Hash::make($validated['password']);
         }
 
+        // Ativar/desativar a verificação em dois passos
+        if (array_key_exists('two_factor_enabled', $validated)) {
+            $data['two_factor_enabled'] = $validated['two_factor_enabled'];
+        }
+
         $user->update($data);
 
-        return response()->json($user->fresh());
+        return (new UserResource($user->fresh()))->response();
     }
 
-    public function destroy(User $user): JsonResponse
+    public function destroy(Request $request, User $user): JsonResponse
     {
-        if ($user->id !== $request()->user()->id && !$user->isAdministrator()) {
+        if ($user->id !== $request->user()->id && !$request->user()->isAdmin()) {
             abort(403);
         }
 

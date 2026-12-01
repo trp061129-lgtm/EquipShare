@@ -11,7 +11,7 @@ class UnavailabilityFactory extends Factory
     {
         $startDate = fake()->dateTimeBetween('-2 months', 'now');
         return [
-            'serial_number' => Equipment::factory(),
+            'serial_number' => fn () => Equipment::factory()->create()->serial_number,
             'reason' => fake()->randomElement(['maintenance', 'damaged', 'cleaning', 'inspection']),
             'description' => fake()->sentence(),
             'start_date' => $startDate,

@@ -3,46 +3,29 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class EquipmentRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
     public function rules(): array
     {
-        $isUpdate = $this->route('equipment') !== null;
-        
+        $equipment = $this->route('equipment');
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            // A coluna serial_number é obrigatória e única na base de dados
             'serial_number' => [
-                'nullable', 'string',
-                $isUpdate ? 'unique:equipment,serial_number,' . $this->route('equipment')->id : 'unique:equipment'
+                'required', 'string', 'max:255',
+                Rule::unique('equipment', 'serial_number')->ignore($equipment?->id),
             ],
-            'category' => ['nullable', 'string'],
+            'category' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'string'],
         ];
-    }
-
-    /**
-     * Configure the validator instance.
-     *
-     * @param  \Illuminate\Validation\Validator  $validator
-     * @return \Illuminate\Validation\Validator
-     */
-    public function withValidator($validator)
-    {
-        // Add custom validation logic here if needed
     }
 }

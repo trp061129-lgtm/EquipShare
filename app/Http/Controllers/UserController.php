@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Http\Request;
+use App\Http\Requests\UserRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
@@ -20,24 +20,21 @@ class UserController extends Controller
         return view('users.create');
     }
 
-    public function store(Request $request)
+    public function store(UserRequest $request)
     {
-        // Validação dos dados do novo administrador
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        $validated = $request->validated();
 
-        // Criação do utilizador forçando explicitamente o papel de 'admin'
+        // O administrador escolhe o perfil: Administrador ou Gestor/Técnico
         User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => 'admin', // <-- Força sempre a criação como administrador
+            'role' => $validated['role'],
         ]);
 
-        return redirect()->route('users.index')->with('success', 'Administrador criado com sucesso!');
+        $label = $validated['role'] === 'manager' ? 'Gestor/Técnico' : 'Administrador';
+
+        return redirect()->route('users.index')->with('success', "{$label} criado com sucesso!");
     }
 
 
@@ -58,19 +55,14 @@ class UserController extends Controller
         return view('users.edit', compact('user'));
     }
 
-    public function update(Request $request, User $user)
+    public function update(UserRequest $request, User $user)
     {
         // Garante que o utilizador autenticado só pode atualizar a sua própria conta
         if (Auth::id() !== $user->id) {
             abort(403, 'Ação não autorizada.');
         }
 
-        // Validação dos dados (o email deve ser único, exceto para o próprio ID)
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'], // Password opcional na edição
-        ]);
+        $validated = $request->validated();
 
         // Prepara os dados a atualizar
         $data = [
@@ -81,6 +73,11 @@ class UserController extends Controller
         // Se preencheu uma nova password, encripta-a e atualiza
         if (!empty($validated['password'])) {
             $data['password'] = Hash::make($validated['password']);
+        }
+
+        // Ativar/desativar a verificação em dois passos
+        if (array_key_exists('two_factor_enabled', $validated)) {
+            $data['two_factor_enabled'] = $validated['two_factor_enabled'];
         }
 
         $user->update($data);

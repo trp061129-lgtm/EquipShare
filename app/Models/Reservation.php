@@ -29,4 +29,18 @@ class Reservation extends Model
     {
         return $this->belongsTo(Equipment::class, 'serial_number', 'serial_number');
     }
+
+    // Relação: Uma reserva aprovada pode dar origem a um empréstimo
+    public function loan()
+    {
+        return $this->hasOne(Loan::class);
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'requested_start_date' => 'datetime',
+            'requested_end_date' => 'datetime',
+        ];
+    }
 }

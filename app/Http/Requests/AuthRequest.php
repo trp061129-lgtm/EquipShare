@@ -16,6 +16,8 @@ class AuthRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
+            // Código 2FA (só usado no login da API, quando o 2FA está ativo)
+            'code' => ['nullable', 'string'],
         ];
     }
 }

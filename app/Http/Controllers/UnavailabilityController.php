@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Unavailability;
 use App\Models\Equipment;
-use Illuminate\Http\Request;
+use App\Http\Requests\UnavailabilityRequest;
 
 class UnavailabilityController extends Controller
 {
@@ -20,17 +20,9 @@ class UnavailabilityController extends Controller
         return view('unavailabilities.create', compact('equipment'));
     }
 
-    public function store(Request $request)
+    public function store(UnavailabilityRequest $request)
     {
-        $validated = $request->validate([
-            'serial_number' => 'required|exists:equipment,serial_number',
-            'reason' => 'required|string',
-            'description' => 'nullable|string',
-            'start_date' => 'required|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
-        ]);
-
-        $unavailability = Unavailability::create($validated);
+        $unavailability = Unavailability::create($request->validated());
 
         // Coloca o equipamento em manutenção/indisponível
         $unavailability->equipment->update(['status' => 'maintenance']);
@@ -49,14 +41,10 @@ class UnavailabilityController extends Controller
         return view('unavailabilities.edit', compact('unavailability', 'equipment'));
     }
 
-    public function update(Request $request, Unavailability $unavailability)
+    public function update(UnavailabilityRequest $request, Unavailability $unavailability)
     {
-        $validated = $request->validate([
-            'reason' => 'required|string',
-            'description' => 'nullable|string',
-            'start_date' => 'required|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
-        ]);
+        // O equipamento de uma indisponibilidade não muda na edição
+        $validated = $request->safe()->except(['serial_number']);
 
         $unavailability->update($validated);
 

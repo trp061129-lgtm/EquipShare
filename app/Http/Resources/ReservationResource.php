@@ -17,12 +17,12 @@ class ReservationResource extends JsonResource
         return [
             'id' => $this->id,
             'serial_number' => $this->serial_number,
-            'requested_start_date' => $this->requested_start_date,
-            'requested_end_date' => $this->requested_end_date,
+            'requested_start_date' => $this->requested_start_date?->toIso8601String(),
+            'requested_end_date' => $this->requested_end_date?->toIso8601String(),
             'status' => $this->status,
             'notes' => $this->notes,
             'user_id' => $this->user_id,
-            'equipment_name' => $this->relationLoaded('user') ? $this->user->name : null,
+            'equipment_name' => $this->relationLoaded('equipment') ? $this->equipment?->name : null,
             'created_at' => $this->created_at->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),
         ];

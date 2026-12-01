@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use App\Models\Reservation;
+use App\Http\Requests\ReservationRequest;
+use App\Http\Resources\ReservationResource;
 use Illuminate\Http\JsonResponse;
 
 class ReservationController extends Controller
@@ -11,6 +15,11 @@ class ReservationController extends Controller
     {
         $query = Reservation::query();
 
+        // Utilizadores comuns só veem as suas reservas
+        if (!$request->user()->isAdmin()) {
+            $query->where('user_id', $request->user()->id);
+        }
+
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function($q) use ($search) {
@@ -18,43 +27,41 @@ class ReservationController extends Controller
             });
         }
 
-        return response()->json($query->get());
+        return ReservationResource::collection($query->get())->response();
     }
 
-    public function show(Reservation $reservation): JsonResponse
+    public function show(Request $request, Reservation $reservation): JsonResponse
     {
-        return response()->json($reservation);
+        if (!$request->user()->isAdmin() && (int) $reservation->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        return (new ReservationResource($reservation))->response();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(ReservationRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'serial_number' => 'required|string',
-            'requested_start_date' => 'required|date',
-            'requested_end_date' => 'required|date|after:requested_start_date',
-            'status' => 'nullable|string',
-            'notes' => 'nullable|string',
-            'user_id' => 'nullable|exists:users,id',
-        ]);
+        $data = $request->validated();
 
-        $reservation = Reservation::create($validated);
+        if ($request->user()->isAdmin()) {
+            $data['user_id'] ??= $request->user()->id;
+            $data['status'] ??= 'pending';
+        } else {
+            // Um utilizador comum só reserva para si e o pedido fica sempre pendente
+            $data['user_id'] = $request->user()->id;
+            $data['status'] = 'pending';
+        }
 
-        return response()->json($reservation, 201);
+        $reservation = Reservation::create($data);
+
+        return (new ReservationResource($reservation))->response()->setStatusCode(201);
     }
 
-    public function update(Request $request, Reservation $reservation): JsonResponse
+    public function update(ReservationRequest $request, Reservation $reservation): JsonResponse
     {
-        $validated = $request->validate([
-            'serial_number' => 'required|string',
-            'requested_start_date' => 'required|date',
-            'requested_end_date' => 'required|date|after:requested_start_date',
-            'status' => 'nullable|string',
-            'notes' => 'nullable|string',
-        ]);
+        $reservation->update($request->validated());
 
-        $reservation->update($validated);
-
-        return response()->json($reservation->fresh());
+        return (new ReservationResource($reservation->fresh()))->response();
     }
 
     public function destroy(Reservation $reservation): JsonResponse

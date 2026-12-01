@@ -55,8 +55,10 @@
                                 <td>
                                     @if($reservation->status === 'pending' || $reservation->status === 'pendente')
                                         <span class="badge bg-warning text-dark">Pendente</span>
-                                    @elseif($reservation->status === 'accepted' || $reservation->status === 'aceite')
-                                        <span class="badge bg-success">Aceite</span>
+                                    @elseif($reservation->status === 'approved')
+                                        <span class="badge bg-success">Aprovada</span>
+                                    @elseif($reservation->status === 'canceled')
+                                        <span class="badge bg-secondary">Cancelada</span>
                                     @else
                                         <span class="badge bg-danger">Rejeitada</span>
                                     @endif
@@ -81,6 +83,32 @@
                                                     ❌ Rejeitar
                                                 </button>
                                             </form>
+
+                                            <!-- Botão Cancelar -->
+                                            <form action="{{ route('reservations.cancel', $reservation->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Tem certeza que deseja cancelar esta reserva?');">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Cancelar Reserva">
+                                                    🚫 Cancelar
+                                                </button>
+                                            </form>
+                                        @elseif($reservation->status === 'approved' && !$reservation->loan)
+                                            <!-- Botão Registar Levantamento (converte em empréstimo) -->
+                                            <form action="{{ route('reservations.convert', $reservation->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Registar o levantamento e criar o empréstimo?');">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-outline-primary" title="Registar Levantamento">
+                                                    📦 Levantamento
+                                                </button>
+                                            </form>
+
+                                            <!-- Botão Cancelar -->
+                                            <form action="{{ route('reservations.cancel', $reservation->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Tem certeza que deseja cancelar esta reserva?');">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Cancelar Reserva">
+                                                    🚫 Cancelar
+                                                </button>
+                                            </form>
+                                        @elseif($reservation->status === 'approved' && $reservation->loan)
+                                            <span class="text-muted small">Empréstimo #{{ $reservation->loan->id }}</span>
                                         @else
                                             <span class="text-muted small">Sem ações disponíveis</span>
                                         @endif

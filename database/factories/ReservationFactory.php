@@ -15,7 +15,7 @@ class ReservationFactory extends Factory
 
         return [
             'user_id' => User::factory(),
-            'serial_number' => Equipment::factory(),
+            'serial_number' => fn () => Equipment::factory()->create()->serial_number,
             'requested_start_date' => $startDate,
             'requested_end_date' => $endDate,
             'status' => fake()->randomElement(['pending', 'approved', 'rejected', 'canceled']),
