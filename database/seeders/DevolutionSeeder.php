@@ -5,7 +5,9 @@ namespace Database\Seeders;
 use App\Models\Devolution;
 use App\Models\Equipment;
 use App\Models\Loan;
+use App\Models\Unavailability;
 use App\Models\User;
+use App\Services\EquipmentService;
 use Illuminate\Database\Seeder;
 
 class DevolutionSeeder extends Seeder
@@ -39,9 +41,16 @@ class DevolutionSeeder extends Seeder
                 'received_by_user_id' => $admin->id,
             ]);
 
-            // Mesma regra do DevolutionController: se não voltou em bom estado, vai para manutenção
+            // Mesma regra do LoanService: se não voltou em bom estado, abre uma indisponibilidade
             if ($devolution->condition_on_return !== 'good') {
-                $equipment->update(['status' => 'maintenance']);
+                Unavailability::create([
+                    'serial_number' => $equipment->serial_number,
+                    'reason' => $devolution->condition_on_return,
+                    'description' => "Registada na devolução #{$devolution->id}.",
+                    'start_date' => $returnedAt,
+                    'end_date' => null,
+                ]);
+                app(EquipmentService::class)->refreshStatus($equipment);
             }
         }
     }

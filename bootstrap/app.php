@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,11 +14,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Sanctum: permite autenticação por sessão em pedidos vindos do próprio frontend
         $middleware->statefulApi();
-
-        // Alias para o middleware de administrador (usado em routes/api.php)
-        $middleware->alias([
-            'admin' => AdminMiddleware::class,
-        ]);
 
         // Utilizadores não autenticados são enviados para o login
         $middleware->redirectGuestsTo('/login');

@@ -26,7 +26,8 @@ class LoanRequest extends FormRequest
             'expected_return_at' => $isUpdate
                 ? ['required', 'date']
                 : ['required', 'date', 'after:borrowed_at'],
-            'status' => [$isUpdate ? 'required' : 'nullable', Rule::in(['active', 'returned', 'overdue'])],
+            // 'returned' só através do registo de uma devolução
+            'status' => [$isUpdate ? 'required' : 'nullable', Rule::in(['active', 'overdue'])],
         ];
     }
 }

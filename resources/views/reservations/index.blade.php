@@ -126,6 +126,10 @@
                         </tbody>
                     </table>
                 </div>
+                <!-- Paginação -->
+                <div class="mt-3">
+                    {{ $reservations->links() }}
+                </div>
             </div>
         </div>
     </div>

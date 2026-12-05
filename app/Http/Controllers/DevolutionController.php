@@ -2,39 +2,37 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DevolutionRequest;
 use App\Models\Devolution;
 use App\Models\Loan;
-use App\Http\Requests\DevolutionRequest;
+use App\Services\LoanService;
 
 class DevolutionController extends Controller
 {
+    public function __construct(private LoanService $loanService)
+    {
+    }
+
     public function index()
     {
-        $devolutions = Devolution::with(['loan.equipment', 'loan.user', 'receiver'])->get();
+        $devolutions = Devolution::with(['loan.equipment', 'loan.user', 'receiver'])->latest()->paginate(15);
         return view('devolutions.index', compact('devolutions'));
     }
 
     public function create()
     {
-        $activeLoans = Loan::where('status', 'active')->with(['equipment', 'user'])->get();
+        // Empréstimos ainda em aberto, incluindo os que estão em atraso
+        $activeLoans = Loan::whereIn('status', ['active', 'overdue'])->with(['equipment', 'user'])->get();
         return view('devolutions.create', compact('activeLoans'));
     }
 
     public function store(DevolutionRequest $request)
     {
         $validated = $request->validated();
-        // Quem regista a devolução é sempre o admin autenticado
-        $validated['received_by_user_id'] = auth()->id();
+        $loan = Loan::findOrFail($validated['loan_id']);
 
-        $devolution = Devolution::create($validated);
-
-        // Atualiza o estado do empréstimo para devolvido
-        $loan = $devolution->loan;
-        $loan->update(['status' => 'returned']);
-
-        // Atualiza o estado do equipamento dependendo da condição da devolução
-        $newEquipmentStatus = ($validated['condition_on_return'] === 'good') ? 'available' : 'maintenance';
-        $loan->equipment->update(['status' => $newEquipmentStatus]);
+        // Quem regista a devolução é sempre o utilizador autenticado (admin ou gestor)
+        $this->loanService->registerDevolution($loan, $validated, auth()->id());
 
         return redirect()->route('devolutions.index')->with('success', 'Devolução registada com sucesso.');
     }
@@ -59,7 +57,8 @@ class DevolutionController extends Controller
 
     public function destroy(Devolution $devolution)
     {
-        $devolution->delete();
+        // Volta a abrir o empréstimo e recalcula o estado do equipamento
+        $this->loanService->deleteDevolution($devolution);
         return redirect()->route('devolutions.index')->with('success', 'Registo de devolução eliminado com sucesso.');
     }
 }

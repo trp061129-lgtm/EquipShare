@@ -10,14 +10,14 @@ use App\Http\Controllers\UnavailabilityController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Middleware\AdminMiddleware;
 
 // Página Inicial Pública
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Rotas de Login, Logout e Registrar
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+// Limitado a 5 tentativas por minuto, contra tentativas de adivinhar a palavra-passe
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
 // Verificação em dois passos (2FA) - limitada a poucas tentativas por minuto
 Route::get('/two-factor', [AuthController::class, 'showTwoFactorForm'])->name('two-factor.show');
@@ -26,6 +26,11 @@ Route::post('/two-factor/resend', [AuthController::class, 'resendTwoFactor'])->m
 Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 
+// Catálogo de equipamentos: público (para reservar é preciso iniciar sessão)
+Route::get('equipment', [EquipmentController::class, 'index'])->name('equipment.index');
+// whereNumber evita que 'equipment/create' seja apanhado por esta rota
+Route::get('equipment/{equipment}', [EquipmentController::class, 'show'])->whereNumber('equipment')->name('equipment.show');
+
 Route::middleware(['auth'])->group(function () {
     // Terminar Sessão
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -33,11 +38,6 @@ Route::middleware(['auth'])->group(function () {
     // Editar Perfil
     Route::get('users/{user}/profile', [UserController::class, 'edit'])->name('users.edit');
     Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
-
-    // Listagem e visualização pública/geral de equipamentos
-    Route::get('equipment', [EquipmentController::class, 'index'])->name('equipment.index');
-    // whereNumber evita que 'equipment/create' seja apanhado por esta rota
-    Route::get('equipment/{equipment}', [EquipmentController::class, 'show'])->whereNumber('equipment')->name('equipment.show');
 
     // Gestão de Reservas (utilizadores criam e consultam as suas)
     Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');

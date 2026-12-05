@@ -2,16 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Loan;
-use App\Models\Equipment;
-use App\Models\User;
 use App\Http\Requests\LoanRequest;
+use App\Models\Equipment;
+use App\Models\Loan;
+use App\Models\User;
+use App\Services\LoanService;
 
 class LoanController extends Controller
 {
+    public function __construct(private LoanService $loanService)
+    {
+    }
+
     public function index()
     {
-        $loans = Loan::with(['user', 'equipment', 'reservation'])->get();
+        $loans = Loan::with(['user', 'equipment', 'reservation'])->latest()->paginate(15);
         return view('loans.index', compact('loans'));
     }
 
@@ -24,13 +29,8 @@ class LoanController extends Controller
 
     public function store(LoanRequest $request)
     {
-        $validated = $request->validated();
-        $validated['status'] = 'active';
-
-        $loan = Loan::create($validated);
-
-        // Atualiza o estado do equipamento para emprestado
-        $loan->equipment->update(['status' => 'borrowed']);
+        // O serviço verifica se o equipamento está livre e atualiza o seu estado
+        $this->loanService->createLoan($request->validated());
 
         return redirect()->route('loans.index')->with('success', 'Empréstimo registado com sucesso.');
     }
@@ -47,15 +47,15 @@ class LoanController extends Controller
 
     public function update(LoanRequest $request, Loan $loan)
     {
-        // Na edição só se alteram a data prevista de entrega e o estado
-        $loan->update($request->safe()->only(['expected_return_at', 'status']));
+        // Na edição só se alteram a data prevista de entrega e o estado (ativo/em atraso)
+        $this->loanService->updateLoan($loan, $request->safe()->only(['expected_return_at', 'status']));
 
         return redirect()->route('loans.index')->with('success', 'Empréstimo atualizado com sucesso.');
     }
 
     public function destroy(Loan $loan)
     {
-        $loan->delete();
+        $this->loanService->deleteLoan($loan);
         return redirect()->route('loans.index')->with('success', 'Empréstimo eliminado com sucesso.');
     }
 }
