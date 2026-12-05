@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Equipment;
 use App\Services\EquipmentService;
 
 class HomeController extends Controller
 {
-    public function __construct(EquipmentService $equipmentService)
+    public function __construct(private EquipmentService $equipmentService)
     {
-        $this->equipmentService = $equipmentService;
     }
 
     public function index()

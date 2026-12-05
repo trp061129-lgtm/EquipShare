@@ -8,7 +8,7 @@ use App\Models\User;
 class UserService
 {
     /**
-     * Create or update a user with the given data.
+     * Create a new user (registration) with the default role.
      */
     public function createUser(array $data): User
     {
@@ -18,24 +18,6 @@ class UserService
             'password' => Hash::make($data['password']),
             'role' => $this->getDefaultRole(),
         ]);
-    }
-
-    /**
-     * Update an existing user.
-     */
-    public function updateUser(User $user, array $data): void
-    {
-        $updates = [
-            'name' => $data['name'],
-            'email' => $data['email'],
-        ];
-
-        // Update password only if provided
-        if (!empty($data['password'])) {
-            $updates['password'] = Hash::make($data['password']);
-        }
-
-        $user->update($updates);
     }
 
     /**

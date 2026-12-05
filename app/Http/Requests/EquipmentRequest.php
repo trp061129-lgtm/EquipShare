@@ -19,13 +19,21 @@ class EquipmentRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            // A coluna serial_number é obrigatória e única na base de dados
-            'serial_number' => [
-                'required', 'string', 'max:255',
-                Rule::unique('equipment', 'serial_number')->ignore($equipment?->id),
-            ],
+            // Obrigatório e único ao criar; depois não pode mudar, porque as reservas,
+            // os empréstimos e as indisponibilidades estão ligados por ele
+            'serial_number' => $equipment
+                ? ['sometimes', Rule::in([$equipment->serial_number])]
+                : ['required', 'string', 'max:255', Rule::unique('equipment', 'serial_number')],
             'category' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', 'string'],
+            // 'borrowed' e 'maintenance' são calculados a partir dos empréstimos e indisponibilidades
+            'status' => ['required', Rule::in(['available', 'unavailable'])],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'serial_number.in' => 'O número de série não pode ser alterado depois de criado.',
         ];
     }
 }

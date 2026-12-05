@@ -47,7 +47,8 @@
                             <!-- Número de Série -->
                             <div class="mb-3">
                                 <label for="serial_number" class="form-label fw-semibold">Número de Série</label>
-                                <input type="text" class="form-control @error('serial_number') is-invalid @enderror" id="serial_number" name="serial_number" value="{{ old('serial_number', $equipment->serial_number) }}" placeholder="Ex: SN-12345-ABCD">
+                                <input type="text" class="form-control-plaintext fw-semibold @error('serial_number') is-invalid @enderror" id="serial_number" name="serial_number" value="{{ $equipment->serial_number }}" readonly>
+                                <div class="form-text">O número de série não pode ser alterado depois de criado.</div>
                                 @error('serial_number')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

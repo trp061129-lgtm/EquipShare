@@ -50,7 +50,6 @@
                                 <label for="status" class="form-label fw-semibold">Estado do Empréstimo *</label>
                                 <select name="status" id="status" class="form-select" required>
                                     <option value="active" {{ old('status', $loan->status) == 'active' ? 'selected' : '' }}>Ativo</option>
-                                    <option value="returned" {{ old('status', $loan->status) == 'returned' ? 'selected' : '' }}>Devolvido</option>
                                     <option value="overdue" {{ old('status', $loan->status) == 'overdue' ? 'selected' : '' }}>Em Atraso</option>
                                 </select>
                             </div>

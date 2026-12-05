@@ -76,6 +76,10 @@
                             </tbody>
                         </table>
                     </div>
+                    <!-- Paginação -->
+                    <div class="mt-3">
+                        {{ $devolutions->links() }}
+                    </div>
                 @endif
             </div>
         </div>

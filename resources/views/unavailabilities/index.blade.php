@@ -77,6 +77,10 @@
                             </tbody>
                         </table>
                     </div>
+                    <!-- Paginação -->
+                    <div class="mt-3">
+                        {{ $unavailabilities->links() }}
+                    </div>
                 @endif
             </div>
         </div>

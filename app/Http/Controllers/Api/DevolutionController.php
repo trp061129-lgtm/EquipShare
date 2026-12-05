@@ -7,10 +7,16 @@ use Illuminate\Http\Request;
 use App\Models\Devolution;
 use App\Http\Requests\DevolutionRequest;
 use App\Http\Resources\DevolutionResource;
+use App\Models\Loan;
+use App\Services\LoanService;
 use Illuminate\Http\JsonResponse;
 
 class DevolutionController extends Controller
 {
+    public function __construct(private LoanService $loanService)
+    {
+    }
+
     public function index(Request $request): JsonResponse
     {
         $query = Devolution::query();
@@ -37,23 +43,29 @@ class DevolutionController extends Controller
     public function store(DevolutionRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $data['received_by_user_id'] ??= $request->user()->id;
+        $loan = Loan::findOrFail($data['loan_id']);
 
-        $devolution = Devolution::create($data);
+        // Fecha o empréstimo, cria a indisponibilidade se vier danificado e atualiza o equipamento
+        $devolution = $this->loanService->registerDevolution(
+            $loan,
+            $data,
+            $data['received_by_user_id'] ?? $request->user()->id
+        );
 
         return (new DevolutionResource($devolution))->response()->setStatusCode(201);
     }
 
     public function update(DevolutionRequest $request, Devolution $devolution): JsonResponse
     {
-        $devolution->update($request->validated());
+        // Só a condição e as observações podem mudar depois de registada
+        $devolution->update($request->safe()->only(['condition_on_return', 'observations']));
 
         return (new DevolutionResource($devolution->fresh()))->response();
     }
 
     public function destroy(Devolution $devolution): JsonResponse
     {
-        $devolution->delete();
+        $this->loanService->deleteDevolution($devolution);
         return response()->json(null, 204);
     }
 }

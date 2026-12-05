@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Equipment;
 use App\Models\Unavailability;
+use App\Services\EquipmentService;
 use Illuminate\Database\Seeder;
 
 class UnavailabilitySeeder extends Seeder
@@ -17,8 +18,8 @@ class UnavailabilitySeeder extends Seeder
                 'serial_number' => $equipment->serial_number,
             ]);
 
-            // Atualiza o estado do equipamento se a indisponibilidade estiver ativa
-            $equipment->update(['status' => 'maintenance']);
+            // Fica em manutenção só se a indisponibilidade estiver em vigor
+            app(EquipmentService::class)->refreshStatus($equipment);
         }
     }
 }
