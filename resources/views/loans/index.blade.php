@@ -72,6 +72,10 @@
                             </tbody>
                         </table>
                     </div>
+                    <!-- Paginação -->
+                    <div class="mt-3">
+                        {{ $loans->links() }}
+                    </div>
                 @endif
             </div>
         </div>

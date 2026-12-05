@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Equipment;
 use App\Http\Requests\EquipmentRequest;
 use App\Http\Resources\EquipmentResource;
+use App\Services\EquipmentService;
 use Illuminate\Http\JsonResponse;
 
 class EquipmentController extends Controller
@@ -51,6 +52,9 @@ class EquipmentController extends Controller
     public function update(EquipmentRequest $request, Equipment $equipment): JsonResponse
     {
         $equipment->update($request->validated());
+
+        // Se estiver emprestado ou em manutenção, esse estado prevalece
+        app(EquipmentService::class)->refreshStatus($equipment);
 
         return (new EquipmentResource($equipment->fresh()))->response();
     }

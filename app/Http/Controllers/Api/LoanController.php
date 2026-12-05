@@ -7,10 +7,15 @@ use Illuminate\Http\Request;
 use App\Models\Loan;
 use App\Http\Requests\LoanRequest;
 use App\Http\Resources\LoanResource;
+use App\Services\LoanService;
 use Illuminate\Http\JsonResponse;
 
 class LoanController extends Controller
 {
+    public function __construct(private LoanService $loanService)
+    {
+    }
+
     public function index(Request $request): JsonResponse
     {
         $query = Loan::query();
@@ -39,24 +44,22 @@ class LoanController extends Controller
 
     public function store(LoanRequest $request): JsonResponse
     {
-        $data = $request->validated();
-        $data['status'] ??= 'active';
-
-        $loan = Loan::create($data);
+        // O serviço verifica se o equipamento está livre e atualiza o seu estado
+        $loan = $this->loanService->createLoan($request->validated());
 
         return (new LoanResource($loan))->response()->setStatusCode(201);
     }
 
     public function update(LoanRequest $request, Loan $loan): JsonResponse
     {
-        $loan->update($request->validated());
+        $loan = $this->loanService->updateLoan($loan, $request->validated());
 
-        return (new LoanResource($loan->fresh()))->response();
+        return (new LoanResource($loan))->response();
     }
 
     public function destroy(Loan $loan): JsonResponse
     {
-        $loan->delete();
+        $this->loanService->deleteLoan($loan);
         return response()->json(null, 204);
     }
 }

@@ -34,7 +34,8 @@ class EquipmentService
             $query->where('status', $status);
         }
 
-        return $query->get();
+        // 12 por página; withQueryString mantém a pesquisa e os filtros ao mudar de página
+        return $query->orderBy('name')->paginate(12)->withQueryString();
     }
 
     /**
@@ -112,5 +113,40 @@ class EquipmentService
         }
 
         return null;
+    }
+
+    /**
+     * Recalcula o estado de um equipamento a partir dos registos:
+     * - empréstimo ativo/em atraso -> 'borrowed'
+     * - indisponibilidade em vigor agora -> 'maintenance'
+     * - caso contrário volta a 'available' (um 'unavailable' definido à mão mantém-se)
+     */
+    public function refreshStatus(Equipment $equipment): void
+    {
+        $hasOpenLoan = Loan::where('serial_number', $equipment->serial_number)
+            ->whereIn('status', ['active', 'overdue'])
+            ->exists();
+
+        $now = now();
+        $inMaintenance = Unavailability::where('serial_number', $equipment->serial_number)
+            ->where('start_date', '<=', $now)
+            ->where(function ($q) use ($now) {
+                $q->whereNull('end_date')->orWhere('end_date', '>', $now);
+            })
+            ->exists();
+
+        if ($hasOpenLoan) {
+            $status = 'borrowed';
+        } elseif ($inMaintenance) {
+            $status = 'maintenance';
+        } elseif (in_array($equipment->status, ['borrowed', 'maintenance'])) {
+            $status = 'available';
+        } else {
+            $status = $equipment->status;
+        }
+
+        if ($status !== $equipment->status) {
+            $equipment->update(['status' => $status]);
+        }
     }
 }

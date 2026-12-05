@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Unavailability;
-use App\Models\Equipment;
 use App\Http\Requests\UnavailabilityRequest;
+use App\Models\Equipment;
+use App\Models\Unavailability;
+use App\Services\EquipmentService;
 
 class UnavailabilityController extends Controller
 {
+    public function __construct(private EquipmentService $equipmentService)
+    {
+    }
+
     public function index()
     {
-        $unavailabilities = Unavailability::with('equipment')->get();
+        $unavailabilities = Unavailability::with('equipment')->latest()->paginate(15);
         return view('unavailabilities.index', compact('unavailabilities'));
     }
 
@@ -24,8 +29,8 @@ class UnavailabilityController extends Controller
     {
         $unavailability = Unavailability::create($request->validated());
 
-        // Coloca o equipamento em manutenção/indisponível
-        $unavailability->equipment->update(['status' => 'maintenance']);
+        // Só fica em manutenção se a indisponibilidade já estiver em vigor e não estiver emprestado
+        $this->equipmentService->refreshStatus($unavailability->equipment);
 
         return redirect()->route('unavailabilities.index')->with('success', 'Indisponibilidade registada com sucesso.');
     }
@@ -44,14 +49,10 @@ class UnavailabilityController extends Controller
     public function update(UnavailabilityRequest $request, Unavailability $unavailability)
     {
         // O equipamento de uma indisponibilidade não muda na edição
-        $validated = $request->safe()->except(['serial_number']);
+        $unavailability->update($request->safe()->except(['serial_number']));
 
-        $unavailability->update($validated);
-
-        // Se a data de fim estiver preenchida, liberta o equipamento de volta para disponível
-        if (!empty($validated['end_date']) && now()->greaterThanOrEqualTo($validated['end_date'])) {
-            $unavailability->equipment->update(['status' => 'available']);
-        }
+        // Ao fechar a indisponibilidade (data de fim), o equipamento volta a ficar disponível
+        $this->equipmentService->refreshStatus($unavailability->equipment);
 
         return redirect()->route('unavailabilities.index')->with('success', 'Indisponibilidade atualizada com sucesso.');
     }
@@ -61,8 +62,7 @@ class UnavailabilityController extends Controller
         $equipment = $unavailability->equipment;
         $unavailability->delete();
 
-        // Repõe o equipamento como disponível ao apagar a indisponibilidade
-        $equipment->update(['status' => 'available']);
+        $this->equipmentService->refreshStatus($equipment);
 
         return redirect()->route('unavailabilities.index')->with('success', 'Indisponibilidade removida com sucesso.');
     }

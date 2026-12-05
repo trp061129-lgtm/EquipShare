@@ -8,9 +8,8 @@ use App\Http\Requests\EquipmentRequest;
 
 class EquipmentController extends Controller
 {
-    public function __construct(EquipmentService $equipmentService)
+    public function __construct(private EquipmentService $equipmentService)
     {
-        $this->equipmentService = $equipmentService;
     }
 
     public function index()
@@ -53,6 +52,9 @@ class EquipmentController extends Controller
     public function update(EquipmentRequest $request, Equipment $equipment)
     {
         $equipment->update($request->validated());
+
+        // Se estiver emprestado ou em manutenção, esse estado prevalece sobre o do formulário
+        $this->equipmentService->refreshStatus($equipment);
 
         return redirect()->route('equipment.index')->with('success', 'Equipamento atualizado com sucesso.');
     }

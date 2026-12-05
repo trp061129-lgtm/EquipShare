@@ -179,6 +179,8 @@ class AuthController extends Controller
         // event(new Registered($user));
 
         Auth::login($user);
+        // Nova sessão depois de entrar (evita reutilizar um ID de sessão anterior)
+        $request->session()->regenerate();
 
         return redirect()->route('home')->with('success', 'Conta criada e sessão iniciada com sucesso!');
     }
