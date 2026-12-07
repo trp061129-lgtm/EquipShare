@@ -154,6 +154,32 @@ class LoanFlowTest extends TestCase
         $this->assertSame('borrowed', $this->equipment->fresh()->status);
     }
 
+    public function test_the_scheduled_command_marks_late_loans_as_overdue(): void
+    {
+        $late = $this->createLoan();
+        $late->update(['expected_return_at' => now()->subHour()]);
+
+        $onTime = Loan::factory()->create([
+            'status' => 'active',
+            'borrowed_at' => now(),
+            'expected_return_at' => now()->addDay(),
+        ]);
+
+        $returned = Loan::factory()->create([
+            'status' => 'returned',
+            'borrowed_at' => now()->subDays(3),
+            'expected_return_at' => now()->subDay(),
+        ]);
+
+        $this->artisan('loans:mark-overdue')->assertSuccessful();
+
+        $this->assertSame('overdue', $late->fresh()->status);
+        $this->assertSame('active', $onTime->fresh()->status);
+        $this->assertSame('returned', $returned->fresh()->status);
+        // O equipamento continua emprestado
+        $this->assertSame('borrowed', $this->equipment->fresh()->status);
+    }
+
     public function test_managers_can_register_devolutions(): void
     {
         $loan = $this->createLoan();
