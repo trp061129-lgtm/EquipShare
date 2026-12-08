@@ -40,7 +40,7 @@ class UserController extends Controller
 
     public function show(User $user)
     {
-        $user->load(['reservations', 'loans']);
+        $user->load(['reservations.equipment', 'reservations.loan', 'loans.equipment']);
 
         return view('users.show', compact('user'));
     }

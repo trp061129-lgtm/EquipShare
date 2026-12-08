@@ -47,6 +47,21 @@ class EquipmentService
     }
 
     /**
+     * Categorias com o total de equipamentos e quantos estão disponíveis agora.
+     */
+    public function getCategorySummary()
+    {
+        return Equipment::query()
+            ->select('category')
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) as available")
+            ->whereNotNull('category')
+            ->groupBy('category')
+            ->orderBy('category')
+            ->get();
+    }
+
+    /**
      * Count equipments by status.
      */
     public function getCountsByStatus()
@@ -64,7 +79,8 @@ class EquipmentService
      */
     public function getFeaturedEquipments(int $limit = 6)
     {
-        return Equipment::where('status', 'available')->take($limit)->get();
+        // Ao acaso, para a página inicial mostrar equipamentos de várias categorias
+        return Equipment::where('status', 'available')->inRandomOrder()->take($limit)->get();
     }
 
     /**

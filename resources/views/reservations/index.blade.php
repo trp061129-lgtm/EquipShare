@@ -1,136 +1,127 @@
 @extends('layouts.app')
 
+@section('title', auth()->user()->isAdmin() ? 'Reservas' : 'As minhas reservas')
+
+@php($isAdmin = auth()->user()->isAdmin())
+
 @section('content')
-    <div class="container">
-        <!-- Cabeçalho -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h1 class="h3 fw-bold text-dark mb-0">📅 Lista de Reservas</h1>
-                <p class="text-muted small">
-                    @if(auth()->user()->isAdmin())
-                        Gerira todas as reservas efetuadas no sistema.
-                    @else
-                        Consulte o estado das suas reservas.
-                    @endif
-                </p>
+    <div class="es-page-header">
+        <div>
+            @if($isAdmin)
+                <h1>Reservas</h1>
+                <p>Aprove ou rejeite os pedidos e registe o levantamento das reservas aprovadas.</p>
+            @else
+                <h1>As minhas reservas</h1>
+                <p>O estado dos seus pedidos. Depois de aprovada, levante o equipamento no campus indicado.</p>
+            @endif
+        </div>
+        @unless($isAdmin)
+            <a href="{{ route('equipment.index') }}" class="btn btn-primary">
+                <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Nova reserva
+            </a>
+        @endunless
+    </div>
+
+    @if($reservations->isEmpty())
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-calendar3 fs-2 text-muted" aria-hidden="true"></i>
+                @if($isAdmin)
+                    <h2 class="h5 mt-3">Ainda não há pedidos de reserva</h2>
+                    <p class="text-muted mb-0">Os pedidos feitos pelos utilizadores aparecem aqui.</p>
+                @else
+                    <h2 class="h5 mt-3">Ainda não fez nenhuma reserva</h2>
+                    <p class="text-muted mb-3">Procure o equipamento no catálogo e peça a reserva a partir da página dele.</p>
+                    <a href="{{ route('equipment.index') }}" class="btn btn-outline-primary">Abrir o catálogo</a>
+                @endif
             </div>
         </div>
-
-        <!-- Tabela de Reservas -->
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-dark">
+    @else
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th scope="col" class="ps-3">Equipamento</th>
+                        @if($isAdmin)
+                            <th scope="col">Pedido por</th>
+                        @endif
+                        <th scope="col">De</th>
+                        <th scope="col">Até</th>
+                        <th scope="col">Estado</th>
+                        @if($isAdmin)
+                            <th scope="col" class="text-end pe-3">Ações</th>
+                        @endif
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach($reservations as $reservation)
                         <tr>
-                            <th class="ps-3">Equipamento</th>
-                            @if(auth()->user()->isAdmin())
-                                <th>Utilizador</th>
-                            @endif
-                            <th>Data de Início</th>
-                            <th>Data de Fim</th>
-                            <th>Estado</th>
-
-                            <!-- Coluna Ações visível apenas para o Administrador -->
-                            @if(auth()->user()->isAdmin())
-                                <th class="text-end pe-3">Ações</th>
-                            @endif
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @forelse($reservations as $reservation)
-                            <tr>
-                                <td class="ps-3 fw-semibold">
-                                    {{ $reservation->equipment->name ?? 'Equipamento removido' }}
-                                </td>
-
-                                @if(auth()->user()->isAdmin())
-                                    <td>
-                                        <span class="text-dark">{{ $reservation->user->name ?? 'Utilizador desconhecido' }}</span>
-                                    </td>
+                            <td class="ps-3">
+                                @if($reservation->equipment)
+                                    <a href="{{ route('equipment.show', $reservation->equipment->id) }}" class="fw-bold text-decoration-none">{{ $reservation->equipment->name }}</a>
+                                    <div class="small text-muted">{{ $reservation->serial_number }}</div>
+                                @else
+                                    <span class="text-muted">Equipamento removido</span>
                                 @endif
+                            </td>
 
-                                <td>{{ \Carbon\Carbon::parse($reservation->requested_start_date)->format('d/m/Y') }}</td>
-                                <td>{{ \Carbon\Carbon::parse($reservation->requested_end_date)->format('d/m/Y') }}</td>
-                                <td>
-                                    @if($reservation->status === 'pending' || $reservation->status === 'pendente')
-                                        <span class="badge bg-warning text-dark">Pendente</span>
-                                    @elseif($reservation->status === 'approved')
-                                        <span class="badge bg-success">Aprovada</span>
-                                    @elseif($reservation->status === 'canceled')
-                                        <span class="badge bg-secondary">Cancelada</span>
-                                    @else
-                                        <span class="badge bg-danger">Rejeitada</span>
-                                    @endif
-                                </td>
+                            @if($isAdmin)
+                                <td>{{ $reservation->user->name ?? 'Utilizador removido' }}</td>
+                            @endif
 
-                                <!-- Célula de Ações restrita ao Administrador -->
-                                @if(auth()->user()->isAdmin())
-                                    <td class="text-end pe-3">
-                                        @if($reservation->status === 'pending' || $reservation->status === 'pendente')
-                                            <!-- Botão Aceitar -->
-                                            <form action="{{ route('reservations.accept', $reservation->id) }}" method="POST" class="d-inline">
+                            <td class="text-nowrap">{{ $reservation->requested_start_date->format('d/m/Y') }}</td>
+                            <td class="text-nowrap">{{ $reservation->requested_end_date->format('d/m/Y') }}</td>
+                            <td>
+                                <span class="{{ $reservation->statusClass() }}">{{ $reservation->statusLabel() }}</span>
+                            </td>
+
+                            @if($isAdmin)
+                                <td class="text-end pe-3">
+                                    <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                                        @if($reservation->status === 'pending')
+                                            <form action="{{ route('reservations.accept', $reservation->id) }}" method="POST">
                                                 @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-success" title="Aceitar Reserva">
-                                                    ✅ Aceitar
+                                                <button type="submit" class="btn btn-sm btn-success">
+                                                    <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Aprovar
                                                 </button>
                                             </form>
-
-                                            <!-- Botão Rejeitar -->
-                                            <form action="{{ route('reservations.reject', $reservation->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Tem certeza que deseja rejeitar esta reserva?');">
+                                            <form action="{{ route('reservations.reject', $reservation->id) }}" method="POST" onsubmit="return confirm('Rejeitar este pedido de reserva?');">
                                                 @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Rejeitar Reserva">
-                                                    ❌ Rejeitar
-                                                </button>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Rejeitar</button>
                                             </form>
-
-                                            <!-- Botão Cancelar -->
-                                            <form action="{{ route('reservations.cancel', $reservation->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Tem certeza que deseja cancelar esta reserva?');">
+                                            <form action="{{ route('reservations.cancel', $reservation->id) }}" method="POST" onsubmit="return confirm('Cancelar este pedido de reserva?');">
                                                 @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Cancelar Reserva">
-                                                    🚫 Cancelar
-                                                </button>
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">Cancelar</button>
                                             </form>
                                         @elseif($reservation->status === 'approved' && !$reservation->loan)
-                                            <!-- Botão Registar Levantamento (converte em empréstimo) -->
-                                            <form action="{{ route('reservations.convert', $reservation->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Registar o levantamento e criar o empréstimo?');">
+                                            <form action="{{ route('reservations.convert', $reservation->id) }}" method="POST" onsubmit="return confirm('Registar o levantamento? É criado o empréstimo deste equipamento.');">
                                                 @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-primary" title="Registar Levantamento">
-                                                    📦 Levantamento
+                                                <button type="submit" class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Registar levantamento
                                                 </button>
                                             </form>
-
-                                            <!-- Botão Cancelar -->
-                                            <form action="{{ route('reservations.cancel', $reservation->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Tem certeza que deseja cancelar esta reserva?');">
+                                            <form action="{{ route('reservations.cancel', $reservation->id) }}" method="POST" onsubmit="return confirm('Cancelar esta reserva aprovada?');">
                                                 @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Cancelar Reserva">
-                                                    🚫 Cancelar
-                                                </button>
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">Cancelar</button>
                                             </form>
                                         @elseif($reservation->status === 'approved' && $reservation->loan)
-                                            <span class="text-muted small">Empréstimo #{{ $reservation->loan->id }}</span>
+                                            <a href="{{ route('loans.show', $reservation->loan->id) }}" class="small">Ver empréstimo #{{ $reservation->loan->id }}</a>
                                         @else
-                                            <span class="text-muted small">Sem ações disponíveis</span>
+                                            <span class="text-muted small">Sem ações</span>
                                         @endif
-                                    </td>
-                                @endif
-                            </tr>
-                        @empty
-                            <tr>
-                                <!-- Ajuste do colspan consoante o tipo de utilizador -->
-                                <td colspan="{{ auth()->user()->isAdmin() ?  '5' : '4' }}" class="text-center py-4 text-muted">
-                                    Nenhuma reserva encontrada.
+                                    </div>
                                 </td>
-                            </tr>
-                        @endforelse
-                        </tbody>
-                    </table>
-                </div>
-                <!-- Paginação -->
-                <div class="mt-3">
-                    {{ $reservations->links() }}
-                </div>
+                            @endif
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
             </div>
         </div>
-    </div>
+
+        <div class="mt-3">
+            {{ $reservations->links() }}
+        </div>
+    @endif
 @endsection

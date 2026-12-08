@@ -15,6 +15,9 @@ class HomeController extends Controller
         // Obtém até 6 equipamentos disponíveis para mostrar na página inicial
         $featuredEquipment = $this->equipmentService->getFeaturedEquipments(6);
 
-        return view('home', compact('featuredEquipment'));
+        // Categorias com quantos equipamentos estão disponíveis em cada uma
+        $categories = $this->equipmentService->getCategorySummary();
+
+        return view('home', compact('featuredEquipment', 'categories'));
     }
 }

@@ -1,105 +1,92 @@
 @extends('layouts.app')
 
+@section('title', $user->name)
+
 @section('content')
-    <div class="container">
-        <!-- Cabeçalho -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h1 class="h3 fw-bold text-dark mb-0">👤 Detalhes do Utilizador</h1>
-                <p class="text-muted small">Informações e histórico associado a {{ $user->name }}.</p>
-            </div>
-            <a href="{{ route('users.index') }}" class="btn btn-outline-secondary fw-semibold">
-                ⬅️ Voltar à Lista
-            </a>
-        </div>
+    <nav aria-label="Caminho" class="mb-2">
+        <a href="{{ route('users.index') }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Utilizadores</a>
+    </nav>
 
-        <!-- Informações Básicas do Utilizador -->
-        <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-dark text-white fw-bold py-3">
-                📋 Dados Pessoais
-            </div>
-            <div class="card-body">
-                <p class="mb-2"><strong>Nome:</strong> {{ $user->name }}</p>
-                <p class="mb-2"><strong>Email:</strong> {{ $user->email }}</p>
-                <p class="mb-2"><strong>Papel (Role):</strong>
-                    <span class="badge {{ $user->isAdmin() ? 'bg-danger' : ($user->isManager() ? 'bg-warning text-dark' : 'bg-primary') }}">
-                        {{ $user->isAdmin() ? 'Administrador' : ($user->isManager() ? 'Gestor/Técnico' : 'Utilizador') }}
-                    </span>
-                </p>
-                <p class="mb-0"><strong>Data de Registo:</strong> {{ $user->created_at->format('d/m/Y H:i') }}</p>
-            </div>
+    <div class="es-page-header">
+        <div>
+            <h1>{{ $user->name }}</h1>
+            <p>
+                {{ $user->email }}
+                <span class="badge {{ $user->isAdmin() ? 'bg-danger' : ($user->isManager() ? 'bg-warning' : 'bg-secondary') }} ms-1">{{ $user->roleLabel() }}</span>
+            </p>
         </div>
-
-        <!-- Reservas do Utilizador -->
-        <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-secondary text-white fw-bold py-3">
-                📅 Reservas de Equipamentos
-            </div>
-            <div class="card-body">
-                @if($user->reservations->isEmpty())
-                    <p class="text-muted mb-0">Este utilizador não tem reservas registadas.</p>
-                @else
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Equipamento (Serial)</th>
-                                <th>Data de Início</th>
-                                <th>Data de Fim</th>
-                                <th>Estado</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach($user->reservations as $reservation)
-                                <tr>
-                                    <td>{{ $reservation->id }}</td>
-                                    <td>{{ $reservation->serial_number }}</td>
-                                    <td>{{ $reservation->requested_start_date ?? 'N/A' }}</td>
-                                    <td>{{ $reservation->requested_end_date ?? 'N/A' }}</td>
-                                    <td>
-                                        <span class="badge bg-info text-dark">{{ $reservation->status ?? 'Ativa' }}</span>
-                                    </td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
-            </div>
-        </div>
-
-        <!-- Empréstimos do Utilizador -->
-        <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-secondary text-white fw-bold py-3">
-                🤝 Empréstimos Atribuídos
-            </div>
-            <div class="card-body">
-                @if($user->loans->isEmpty())
-                    <p class="text-muted mb-0">Este utilizador não tem empréstimos registados.</p>
-                @else
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Equipamento (Serial)</th>
-                                <th>Data do Empréstimo</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach($user->loans as $loan)
-                                <tr>
-                                    <td>{{ $loan->id }}</td>
-                                    <td>{{ $loan->serial_number }}</td>
-                                    <td>{{ $loan->borrowed_at->format('d/m/Y') }}</td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
-            </div>
-        </div>
+        <p class="text-muted mb-0">Conta criada em {{ $user->created_at->format('d/m/Y') }}</p>
     </div>
+
+    <!-- Reservas -->
+    <section class="mb-4" aria-labelledby="titulo-reservas">
+        <h2 id="titulo-reservas" class="h5 mb-3">Reservas ({{ $user->reservations->count() }})</h2>
+        <div class="card">
+            @if($user->reservations->isEmpty())
+                <div class="card-body text-muted">Sem reservas.</div>
+            @else
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr>
+                            <th scope="col" class="ps-3">Equipamento</th>
+                            <th scope="col">De</th>
+                            <th scope="col">Até</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach($user->reservations->sortByDesc('requested_start_date') as $reservation)
+                            <tr>
+                                <td class="ps-3">
+                                    {{ $reservation->equipment->name ?? 'Equipamento removido' }}
+                                    <div class="small text-muted">{{ $reservation->serial_number }}</div>
+                                </td>
+                                <td>{{ $reservation->requested_start_date->format('d/m/Y') }}</td>
+                                <td>{{ $reservation->requested_end_date->format('d/m/Y') }}</td>
+                                <td><span class="{{ $reservation->statusClass() }}">{{ $reservation->statusLabel() }}</span></td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </section>
+
+    <!-- Empréstimos -->
+    <section aria-labelledby="titulo-emprestimos">
+        <h2 id="titulo-emprestimos" class="h5 mb-3">Empréstimos ({{ $user->loans->count() }})</h2>
+        <div class="card">
+            @if($user->loans->isEmpty())
+                <div class="card-body text-muted">Sem empréstimos.</div>
+            @else
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr>
+                            <th scope="col" class="ps-3">Equipamento</th>
+                            <th scope="col">Levantado</th>
+                            <th scope="col">Entrega prevista</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach($user->loans->sortByDesc('borrowed_at') as $loan)
+                            <tr>
+                                <td class="ps-3">
+                                    <a href="{{ route('loans.show', $loan) }}" class="text-decoration-none">{{ $loan->equipment->name ?? 'Equipamento removido' }}</a>
+                                    <div class="small text-muted">{{ $loan->serial_number }}</div>
+                                </td>
+                                <td>{{ $loan->borrowed_at->format('d/m/Y') }}</td>
+                                <td>{{ $loan->expected_return_at->format('d/m/Y') }}</td>
+                                <td><span class="{{ $loan->statusClass() }}">{{ $loan->statusLabel() }}</span></td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </section>
 @endsection

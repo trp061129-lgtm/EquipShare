@@ -39,6 +39,28 @@ class Loan extends Model
         return $this->hasOne(Devolution::class);
     }
 
+    // Nome do estado como aparece na interface
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'active' => 'A decorrer',
+            'overdue' => 'Em atraso',
+            'returned' => 'Devolvido',
+            default => (string) $this->status,
+        };
+    }
+
+    // Classe CSS do estado (definida em public/css/equipshare.css)
+    public function statusClass(): string
+    {
+        return match ($this->status) {
+            'active' => 'es-estado es-estado-emprestado',
+            'overdue' => 'es-estado es-estado-manutencao',
+            'returned' => 'es-estado es-estado-disponivel',
+            default => 'es-estado es-estado-indisponivel',
+        };
+    }
+
     protected function casts(): array
     {
         return [

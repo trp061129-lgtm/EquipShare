@@ -28,6 +28,28 @@ class Devolution extends Model
         return $this->belongsTo(User::class, 'received_by_user_id');
     }
 
+    // Condição na devolução como aparece na interface
+    public function conditionLabel(): string
+    {
+        return match ($this->condition_on_return) {
+            'good' => 'Bom estado',
+            'maintenance' => 'Precisa de manutenção',
+            'damaged' => 'Danificado',
+            default => (string) $this->condition_on_return,
+        };
+    }
+
+    // Classe CSS da condição (definida em public/css/equipshare.css)
+    public function conditionClass(): string
+    {
+        return match ($this->condition_on_return) {
+            'good' => 'es-estado es-estado-disponivel',
+            'maintenance' => 'es-estado es-estado-pendente',
+            'damaged' => 'es-estado es-estado-manutencao',
+            default => 'es-estado es-estado-indisponivel',
+        };
+    }
+
     protected function casts(): array
     {
         return [

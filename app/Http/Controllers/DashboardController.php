@@ -18,13 +18,21 @@ class DashboardController extends Controller
         // Métricas para o dashboard
         $metrics = $this->equipmentService->getCountsByStatus();
         $availableEquipment = $metrics['available'];
+        $maintenanceEquipment = $metrics['maintenance'];
         $pendingReservations = Reservation::where('status', 'pending')->count();
         $activeLoans = Loan::where('status', 'active')->count();
+        $overdueLoans = Loan::where('status', 'overdue')->count();
+
+        // Ocupação por categoria: quantos equipamentos de cada categoria não estão disponíveis
+        $categories = $this->equipmentService->getCategorySummary();
 
         return view('dashboard', compact(
             'availableEquipment',
+            'maintenanceEquipment',
             'pendingReservations',
-            'activeLoans'
+            'activeLoans',
+            'overdueLoans',
+            'categories'
         ));
     }
 }

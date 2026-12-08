@@ -19,7 +19,14 @@ class ReservationFactory extends Factory
             'requested_start_date' => $startDate,
             'requested_end_date' => $endDate,
             'status' => fake()->randomElement(['pending', 'approved', 'rejected', 'canceled']),
-            'notes' => fake()->optional()->sentence()
+            'notes' => fake()->optional()->randomElement([
+                'Para a aula prática da próxima semana.',
+                'Defesa de dissertação de mestrado.',
+                'Saída de campo com a turma do 2.º ano.',
+                'Gravação de entrevistas para o trabalho de grupo.',
+                'Apresentação num seminário do departamento.',
+                'Recolha de amostras para o projeto de licenciatura.',
+            ])
         ];
     }
 }

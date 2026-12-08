@@ -1,45 +1,58 @@
 @extends('layouts.app')
 
+@section('title', 'Indisponibilidade')
+
 @section('content')
-    <div class="container py-4">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <h4 class="fw-bold mb-0">Detalhes da Indisponibilidade #{{ $unavailability->id }}</h4>
-                        <a href="{{ route('unavailabilities.index') }}" class="btn btn-sm btn-outline-secondary">Voltar</a>
-                    </div>
-                    <div class="card-body">
-                        <dl class="row mb-0">
-                            <dt class="col-sm-4 text-muted">Equipamento</dt>
-                            <dd class="col-sm-8 fw-semibold">{{ $unavailability->equipment->name ?? 'N/D' }}</dd>
+    <nav aria-label="Caminho" class="mb-2">
+        <a href="{{ route('unavailabilities.index') }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Manutenção</a>
+    </nav>
 
-                            <dt class="col-sm-4 text-muted">Número de Série</dt>
-                            <dd class="col-sm-8"><code>{{ $unavailability->serial_number }}</code></dd>
+    <div class="es-page-header">
+        <div>
+            <h1>{{ $unavailability->reasonLabel() }}: {{ $unavailability->equipment->name ?? 'equipamento removido' }}</h1>
+            <p><span class="{{ $unavailability->phaseClass() }}">{{ $unavailability->phaseLabel() }}</span></p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('unavailabilities.edit', $unavailability) }}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
+            </a>
+            <form action="{{ route('unavailabilities.destroy', $unavailability) }}" method="POST" onsubmit="return confirm('Apagar este registo? Se não houver outro motivo, o equipamento volta a ficar disponível.');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Apagar
+                </button>
+            </form>
+        </div>
+    </div>
 
-                            <dt class="col-sm-4 text-muted">Motivo</dt>
-                            <dd class="col-sm-8">{{ ucfirst($unavailability->reason) }}</dd>
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body p-4">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted fw-normal">Equipamento</dt>
+                        <dd class="col-sm-8">
+                            @if($unavailability->equipment)
+                                <a href="{{ route('equipment.show', $unavailability->equipment->id) }}">{{ $unavailability->equipment->name }}</a>
+                            @else
+                                Equipamento removido
+                            @endif
+                            <code class="ms-1">{{ $unavailability->serial_number }}</code>
+                        </dd>
 
-                            <dt class="col-sm-4 text-muted">Descrição</dt>
-                            <dd class="col-sm-8">{{ $unavailability->description ?: 'Sem descrição adicional.' }}</dd>
+                        <dt class="col-sm-4 text-muted fw-normal">Motivo</dt>
+                        <dd class="col-sm-8">{{ $unavailability->reasonLabel() }}</dd>
 
-                            <dt class="col-sm-4 text-muted">Data de Início</dt>
-                            <dd class="col-sm-8">{{ \Carbon\Carbon::parse($unavailability->start_date)->format('d/m/Y H:i') }}</dd>
+                        <dt class="col-sm-4 text-muted fw-normal">Descrição</dt>
+                        <dd class="col-sm-8">{{ $unavailability->description ?: 'Sem descrição.' }}</dd>
 
-                            <dt class="col-sm-4 text-muted">Data de Fim</dt>
-                            <dd class="col-sm-8">
-                                {{ $unavailability->end_date ? \Carbon\Carbon::parse($unavailability->end_date)->format('d/m/Y H:i') : 'Ainda em curso' }}
-                            </dd>
-                        </dl>
-                    </div>
-                    <div class="card-footer bg-white d-flex justify-content-end gap-2">
-                        <a href="{{ route('unavailabilities.edit', $unavailability) }}" class="btn btn-primary">Editar</a>
-                        <form action="{{ route('unavailabilities.destroy', $unavailability) }}" method="POST" onsubmit="return confirm('Tens a certeza que queres remover este registo?');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger">Remover</button>
-                        </form>
-                    </div>
+                        <dt class="col-sm-4 text-muted fw-normal">Início</dt>
+                        <dd class="col-sm-8">{{ $unavailability->start_date->format('d/m/Y H:i') }}</dd>
+
+                        <dt class="col-sm-4 text-muted fw-normal">Fim</dt>
+                        <dd class="col-sm-8 mb-0">{{ $unavailability->end_date ? $unavailability->end_date->format('d/m/Y H:i') : 'Sem data marcada' }}</dd>
+                    </dl>
                 </div>
             </div>
         </div>
