@@ -16,7 +16,7 @@
 
     <div class="row">
         <div class="col-lg-8">
-            <form action="{{ route('equipment.update', $equipment->id) }}" method="POST" class="card">
+            <form action="{{ route('equipment.update', $equipment->id) }}" method="POST" enctype="multipart/form-data" class="card">
                 <div class="card-body p-4">
                     @csrf
                     @method('PUT')

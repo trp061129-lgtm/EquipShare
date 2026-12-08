@@ -17,6 +17,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Disco das imagens dos equipamentos
+    |--------------------------------------------------------------------------
+    |
+    | No computador de desenvolvimento é o disco 'public' (é preciso correr
+    | "php artisan storage:link" uma vez). No Laravel Cloud, o disco do
+    | servidor é apagado a cada deploy: ligue um bucket público ao ambiente
+    | e ponha aqui o nome do disco desse bucket (EQUIPMENT_IMAGES_DISK).
+    |
+    */
+
+    'equipment_images_disk' => env('EQUIPMENT_IMAGES_DISK', 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

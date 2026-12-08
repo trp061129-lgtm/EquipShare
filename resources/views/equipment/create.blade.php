@@ -16,7 +16,7 @@
 
     <div class="row">
         <div class="col-lg-8">
-            <form action="{{ route('equipment.store') }}" method="POST" class="card">
+            <form action="{{ route('equipment.store') }}" method="POST" enctype="multipart/form-data" class="card">
                 <div class="card-body p-4">
                     @csrf
                     @include('equipment._form', ['equipment' => null])

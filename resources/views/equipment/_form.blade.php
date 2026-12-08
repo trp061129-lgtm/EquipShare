@@ -45,6 +45,30 @@
     @error('status')<div class="invalid-feedback">{{ $message }}</div>@enderror
 </div>
 
+<div class="mb-3">
+    <label for="image" class="form-label">Fotografia <span class="fw-normal text-muted">(opcional)</span></label>
+    @if($equipment?->imageUrl())
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <img src="{{ $equipment->imageUrl() }}" alt="Fotografia atual de {{ $equipment->name }}" class="es-form-foto">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="remove_image" name="remove_image" value="1" @checked(old('remove_image'))>
+                <label class="form-check-label" for="remove_image">Remover a fotografia atual</label>
+            </div>
+        </div>
+    @endif
+    <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image"
+           accept="image/jpeg,image/png,image/webp" aria-describedby="image-ajuda">
+    <div id="image-ajuda" class="form-text">
+        JPG, PNG ou WebP, até 2 MB.
+        @if($equipment?->imageUrl())
+            Uma fotografia nova substitui a atual.
+        @else
+            Sem fotografia, o catálogo mostra o ícone da categoria.
+        @endif
+    </div>
+    @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
+</div>
+
 <div class="mb-4">
     <label for="description" class="form-label">Descrição</label>
     <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description" rows="5"

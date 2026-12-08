@@ -11,9 +11,14 @@
         <!-- Informação do equipamento -->
         <div class="col-lg-8">
             <div class="card">
+                @if($equipment->imageUrl())
+                    <img src="{{ $equipment->imageUrl() }}" alt="Fotografia de {{ $equipment->name }}" class="es-show-foto">
+                @endif
                 <div class="card-body p-4">
                     <div class="d-flex align-items-start gap-3 mb-3">
-                        <span class="es-cat-icone lg" aria-hidden="true"><i class="bi {{ $equipment->categoryIcon() }}"></i></span>
+                        @unless($equipment->imageUrl())
+                            <span class="es-cat-icone lg" aria-hidden="true"><i class="bi {{ $equipment->categoryIcon() }}"></i></span>
+                        @endunless
                         <div>
                             <h1 class="h2 mb-1">{{ $equipment->name }}</h1>
                             <span class="{{ $equipment->statusClass() }}">{{ $equipment->statusLabel() }}</span>

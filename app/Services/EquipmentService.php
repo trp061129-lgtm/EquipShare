@@ -6,6 +6,8 @@ use App\Models\Equipment;
 use App\Models\Loan;
 use App\Models\Reservation;
 use App\Models\Unavailability;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 class EquipmentService
 {
@@ -36,6 +38,72 @@ class EquipmentService
 
         // 12 por página; withQueryString mantém a pesquisa e os filtros ao mudar de página
         return $query->orderBy('name')->paginate(12)->withQueryString();
+    }
+
+    /**
+     * Cria um equipamento e guarda a imagem, se vier uma.
+     */
+    public function createEquipment(array $data, ?UploadedFile $image = null): Equipment
+    {
+        unset($data['image'], $data['remove_image']);
+
+        if ($image) {
+            $data['image'] = $this->storeImage($image);
+        }
+
+        return Equipment::create($data);
+    }
+
+    /**
+     * Atualiza um equipamento. Uma imagem nova substitui a anterior;
+     * $removeImage apaga a imagem atual sem pôr outra.
+     */
+    public function updateEquipment(Equipment $equipment, array $data, ?UploadedFile $image = null, bool $removeImage = false): Equipment
+    {
+        unset($data['image'], $data['remove_image']);
+        $oldImage = $equipment->image;
+
+        if ($image) {
+            $data['image'] = $this->storeImage($image);
+        } elseif ($removeImage) {
+            $data['image'] = null;
+        }
+
+        $equipment->update($data);
+
+        // A imagem antiga só é apagada depois de o registo estar atualizado
+        if ($oldImage && $oldImage !== $equipment->image) {
+            $this->deleteImage($oldImage);
+        }
+
+        // Se estiver emprestado ou em manutenção, esse estado prevalece sobre o do formulário
+        $this->refreshStatus($equipment);
+
+        return $equipment;
+    }
+
+    /**
+     * Apaga o equipamento e a sua imagem.
+     */
+    public function deleteEquipment(Equipment $equipment): void
+    {
+        $image = $equipment->image;
+        $equipment->delete();
+
+        if ($image) {
+            $this->deleteImage($image);
+        }
+    }
+
+    // Guarda a imagem com um nome aleatório na pasta 'equipamentos' do disco configurado
+    private function storeImage(UploadedFile $image): string
+    {
+        return $image->store('equipamentos', Equipment::imageDisk());
+    }
+
+    private function deleteImage(string $path): void
+    {
+        Storage::disk(Equipment::imageDisk())->delete($path);
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Equipment extends Model
 {
@@ -53,6 +54,29 @@ class Equipment extends Model
             'serial_number', // chave local em equipment
             'id'             // chave local em loans
         );
+    }
+
+    // Disco onde ficam as imagens (config/filesystems.php, equipment_images_disk)
+    public static function imageDisk(): string
+    {
+        return config('filesystems.equipment_images_disk', 'public');
+    }
+
+    // Endereço público da imagem, ou null se o equipamento não tiver imagem
+    public function imageUrl(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+
+        // Disco 'public' (public/storage): usa o endereço de onde a página foi pedida,
+        // para funcionar mesmo que o APP_URL do .env não seja o do servidor
+        if (self::imageDisk() === 'public') {
+            return asset('storage/' . $this->image);
+        }
+
+        // Bucket (ex.: Laravel Cloud): o endereço vem da configuração do disco
+        return Storage::disk(self::imageDisk())->url($this->image);
     }
 
     public function isAvailable(): bool

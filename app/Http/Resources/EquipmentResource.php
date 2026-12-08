@@ -22,6 +22,7 @@ class EquipmentResource extends JsonResource
             'category' => $this->category,
             'status' => $this->status,
             'image' => $this->image,
+            'image_url' => $this->imageUrl(),
             'created_at' => $this->created_at->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),
         ];

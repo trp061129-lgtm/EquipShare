@@ -37,7 +37,7 @@ class EquipmentController extends Controller
 
     public function store(EquipmentRequest $request)
     {
-        Equipment::create($request->validated());
+        $this->equipmentService->createEquipment($request->validated(), $request->file('image'));
 
         return redirect()->route('equipment.index')->with('success', 'Equipamento criado com sucesso.');
     }
@@ -56,17 +56,20 @@ class EquipmentController extends Controller
 
     public function update(EquipmentRequest $request, Equipment $equipment)
     {
-        $equipment->update($request->validated());
-
-        // Se estiver emprestado ou em manutenção, esse estado prevalece sobre o do formulário
-        $this->equipmentService->refreshStatus($equipment);
+        $this->equipmentService->updateEquipment(
+            $equipment,
+            $request->validated(),
+            $request->file('image'),
+            $request->boolean('remove_image')
+        );
 
         return redirect()->route('equipment.index')->with('success', 'Equipamento atualizado com sucesso.');
     }
 
     public function destroy(Equipment $equipment)
     {
-        $equipment->delete();
+        // Apaga também a imagem do equipamento
+        $this->equipmentService->deleteEquipment($equipment);
         return redirect()->route('equipment.index')->with('success', 'Equipamento eliminado com sucesso.');
     }
 }
