@@ -42,26 +42,27 @@ class EquipmentController extends Controller
 
     public function store(EquipmentRequest $request): JsonResponse
     {
-        $data = $request->validated();
-
-        $equipment = Equipment::create($data);
+        // A imagem é enviada como multipart/form-data, no campo 'image'
+        $equipment = app(EquipmentService::class)->createEquipment($request->validated(), $request->file('image'));
 
         return (new EquipmentResource($equipment))->response()->setStatusCode(201);
     }
 
     public function update(EquipmentRequest $request, Equipment $equipment): JsonResponse
     {
-        $equipment->update($request->validated());
-
-        // Se estiver emprestado ou em manutenção, esse estado prevalece
-        app(EquipmentService::class)->refreshStatus($equipment);
+        app(EquipmentService::class)->updateEquipment(
+            $equipment,
+            $request->validated(),
+            $request->file('image'),
+            $request->boolean('remove_image')
+        );
 
         return (new EquipmentResource($equipment->fresh()))->response();
     }
 
     public function destroy(Equipment $equipment): JsonResponse
     {
-        $equipment->delete();
+        app(EquipmentService::class)->deleteEquipment($equipment);
         return response()->json(null, 204);
     }
 }

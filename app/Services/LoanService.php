@@ -140,6 +140,20 @@ class LoanService
     }
 
     /**
+     * Marca como 'overdue' os empréstimos ativos cuja data prevista de entrega já passou.
+     * Corre automaticamente pelo scheduler (comando loans:mark-overdue).
+     * O equipamento continua 'borrowed', por isso não é preciso recalcular o seu estado.
+     *
+     * @return int número de empréstimos marcados
+     */
+    public function markOverdueLoans(): int
+    {
+        return Loan::where('status', 'active')
+            ->where('expected_return_at', '<', now())
+            ->update(['status' => 'overdue']);
+    }
+
+    /**
      * @throws ValidationException
      */
     private function ensureAvailable(Equipment $equipment, array $data): void

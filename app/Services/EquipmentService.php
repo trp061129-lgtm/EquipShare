@@ -6,6 +6,8 @@ use App\Models\Equipment;
 use App\Models\Loan;
 use App\Models\Reservation;
 use App\Models\Unavailability;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 class EquipmentService
 {
@@ -39,11 +41,92 @@ class EquipmentService
     }
 
     /**
+     * Cria um equipamento e guarda a imagem, se vier uma.
+     */
+    public function createEquipment(array $data, ?UploadedFile $image = null): Equipment
+    {
+        unset($data['image'], $data['remove_image']);
+
+        if ($image) {
+            $data['image'] = $this->storeImage($image);
+        }
+
+        return Equipment::create($data);
+    }
+
+    /**
+     * Atualiza um equipamento. Uma imagem nova substitui a anterior;
+     * $removeImage apaga a imagem atual sem pôr outra.
+     */
+    public function updateEquipment(Equipment $equipment, array $data, ?UploadedFile $image = null, bool $removeImage = false): Equipment
+    {
+        unset($data['image'], $data['remove_image']);
+        $oldImage = $equipment->image;
+
+        if ($image) {
+            $data['image'] = $this->storeImage($image);
+        } elseif ($removeImage) {
+            $data['image'] = null;
+        }
+
+        $equipment->update($data);
+
+        // A imagem antiga só é apagada depois de o registo estar atualizado
+        if ($oldImage && $oldImage !== $equipment->image) {
+            $this->deleteImage($oldImage);
+        }
+
+        // Se estiver emprestado ou em manutenção, esse estado prevalece sobre o do formulário
+        $this->refreshStatus($equipment);
+
+        return $equipment;
+    }
+
+    /**
+     * Apaga o equipamento e a sua imagem.
+     */
+    public function deleteEquipment(Equipment $equipment): void
+    {
+        $image = $equipment->image;
+        $equipment->delete();
+
+        if ($image) {
+            $this->deleteImage($image);
+        }
+    }
+
+    // Guarda a imagem com um nome aleatório na pasta 'equipamentos' do disco configurado
+    private function storeImage(UploadedFile $image): string
+    {
+        return $image->store('equipamentos', Equipment::imageDisk());
+    }
+
+    private function deleteImage(string $path): void
+    {
+        Storage::disk(Equipment::imageDisk())->delete($path);
+    }
+
+    /**
      * Get unique categories.
      */
     public function getCategories()
     {
         return Equipment::select('category')->distinct()->pluck('category');
+    }
+
+    /**
+     * Categorias com o total de equipamentos e quantos estão disponíveis agora.
+     */
+    public function getCategorySummary()
+    {
+        return Equipment::query()
+            ->select('category')
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) as available")
+            ->whereNotNull('category')
+            ->groupBy('category')
+            ->orderBy('category')
+            ->get();
     }
 
     /**
@@ -64,7 +147,8 @@ class EquipmentService
      */
     public function getFeaturedEquipments(int $limit = 6)
     {
-        return Equipment::where('status', 'available')->take($limit)->get();
+        // Ao acaso, para a página inicial mostrar equipamentos de várias categorias
+        return Equipment::where('status', 'available')->inRandomOrder()->take($limit)->get();
     }
 
     /**

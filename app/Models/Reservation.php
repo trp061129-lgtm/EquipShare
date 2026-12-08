@@ -36,6 +36,29 @@ class Reservation extends Model
         return $this->hasOne(Loan::class);
     }
 
+    // Estado como aparece na interface (uma reserva aprovada com empréstimo já foi levantada)
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'pending' => 'Pendente',
+            'approved' => $this->loan ? 'Levantada' : 'Aprovada',
+            'canceled' => 'Cancelada',
+            'rejected' => 'Rejeitada',
+            default => (string) $this->status,
+        };
+    }
+
+    // Classe CSS do estado (definida em public/css/equipshare.css)
+    public function statusClass(): string
+    {
+        return match ($this->status) {
+            'pending' => 'es-estado es-estado-pendente',
+            'approved' => $this->loan ? 'es-estado es-estado-emprestado' : 'es-estado es-estado-disponivel',
+            'rejected' => 'es-estado es-estado-manutencao',
+            default => 'es-estado es-estado-indisponivel',
+        };
+    }
+
     protected function casts(): array
     {
         return [

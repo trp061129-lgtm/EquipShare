@@ -76,6 +76,16 @@ class User extends Authenticatable
         ];
     }
 
+    // Perfil como aparece na interface
+    public function roleLabel(): string
+    {
+        return match ($this->role) {
+            'admin' => 'Administrador',
+            'manager' => 'Gestor/Técnico',
+            default => 'Utilizador',
+        };
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
