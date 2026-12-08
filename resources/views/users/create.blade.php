@@ -1,84 +1,77 @@
 @extends('layouts.app')
 
-@section('content')
-    <div class="container">
-        <!-- Cabeçalho -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h1 class="h3 fw-bold text-dark mb-0">🛡️ Novo Administrador</h1>
-                <p class="text-muted small">Crie uma nova conta com privilégios de administrador no sistema.</p>
-            </div>
-            <a href="{{ route('users.index') }}" class="btn btn-outline-secondary fw-semibold">
-                ⬅️ Voltar à Lista
-            </a>
-        </div>
+@section('title', 'Criar administrador ou gestor')
 
-        <!-- Formulário -->
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card shadow-sm border-0">
-                    <div class="card-header bg-dark text-white fw-bold py-3">
-                        📝 Dados do Novo Utilizador
+@section('content')
+    <nav aria-label="Caminho" class="mb-2">
+        <a href="{{ route('users.index') }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Utilizadores</a>
+    </nav>
+
+    <div class="es-page-header">
+        <div>
+            <h1>Criar administrador ou gestor</h1>
+            <p>Para os serviços que gerem os equipamentos. Estudantes e docentes criam a sua conta na página «Criar conta».</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <form action="{{ route('users.store') }}" method="POST" class="card">
+                <div class="card-body p-4">
+                    @csrf
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nome completo</label>
+                        <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name') }}" required autofocus autocomplete="off">
+                        @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
-                    <div class="card-body">
-                        <form action="{{ route('users.store') }}" method="POST">
-                            @csrf
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" required autocomplete="off" placeholder="nome@uac.pt">
+                        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
 
-                            <!-- Nome -->
-                            <div class="mb-3">
-                                <label for="name" class="form-label fw-semibold">Nome Completo <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name') }}" required autofocus placeholder="Ex: Nome do Administrador">
-                                @error('name')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                    <div class="mb-3">
+                        <span class="form-label d-block" id="perfil-legenda">Perfil</span>
+                        <div class="row g-2" role="radiogroup" aria-labelledby="perfil-legenda">
+                            <div class="col-md-6">
+                                <input type="radio" class="btn-check" name="role" id="role-admin" value="admin" @checked(old('role', 'admin') === 'admin') required>
+                                <label class="btn btn-outline-primary w-100 text-start p-3 h-100" for="role-admin">
+                                    <span class="d-block">Administrador</span>
+                                    <span class="d-block fw-normal small">Acesso total: catálogo, reservas, empréstimos e utilizadores.</span>
+                                </label>
                             </div>
+                            <div class="col-md-6">
+                                <input type="radio" class="btn-check" name="role" id="role-manager" value="manager" @checked(old('role') === 'manager')>
+                                <label class="btn btn-outline-primary w-100 text-start p-3 h-100" for="role-manager">
+                                    <span class="d-block">Gestor/Técnico</span>
+                                    <span class="d-block fw-normal small">Regista devoluções e trata da manutenção.</span>
+                                </label>
+                            </div>
+                        </div>
+                        @error('role')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                    </div>
 
-                            <!-- Email -->
-                            <div class="mb-3">
-                                <label for="email" class="form-label fw-semibold">Endereço de Email <span class="text-danger">*</span></label>
-                                <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" required placeholder="admin@equipshare.com">
-                                @error('email')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="password" class="form-label">Palavra-passe inicial</label>
+                            <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" required autocomplete="new-password" aria-describedby="password-ajuda">
+                            <div id="password-ajuda" class="form-text">Pelo menos 8 caracteres. A pessoa pode alterá-la no perfil.</div>
+                            @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label for="password_confirmation" class="form-label">Repetir a palavra-passe</label>
+                            <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required autocomplete="new-password">
+                        </div>
+                    </div>
 
-                            <!-- Password -->
-                            <div class="mb-3">
-                                <label for="password" class="form-label fw-semibold">Palavra-passe <span class="text-danger">*</span></label>
-                                <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" required placeholder="Mínimo de 8 caracteres">
-                                @error('password')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <!-- Confirmação da Password -->
-                            <div class="mb-4">
-                                <label for="password_confirmation" class="form-label fw-semibold">Confirmar Palavra-passe <span class="text-danger">*</span></label>
-                                <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required placeholder="Repita a palavra-passe">
-                            </div>
-
-                            <!-- Perfil -->
-                            <div class="mb-4">
-                                <label for="role" class="form-label fw-semibold">Perfil <span class="text-danger">*</span></label>
-                                <select class="form-select @error('role') is-invalid @enderror" id="role" name="role" required>
-                                    <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Administrador — acesso total</option>
-                                    <option value="manager" {{ old('role') === 'manager' ? 'selected' : '' }}>Gestor/Técnico — devoluções e manutenção</option>
-                                </select>
-                                @error('role')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <!-- Botões de Ação -->
-                            <div class="d-flex justify-content-end gap-2">
-                                <a href="{{ route('users.index') }}" class="btn btn-secondary fw-semibold">Cancelar</a>
-                                <button type="submit" class="btn btn-primary fw-semibold">💾 Registar Utilizador</button>
-                            </div>
-                        </form>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ route('users.index') }}" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Criar conta</button>
                     </div>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 @endsection

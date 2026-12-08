@@ -1,87 +1,72 @@
 @extends('layouts.app')
 
+@section('title', 'Devoluções')
+
 @section('content')
-    <div class="container py-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold mb-0">Devoluções de Equipamentos</h2>
-            <a href="{{ route('devolutions.create') }}" class="btn btn-primary">
-                + Registar Devolução
-            </a>
+    <div class="es-page-header">
+        <div>
+            <h1>Devoluções</h1>
+            <p>Equipamentos devolvidos e o estado em que chegaram. Os danificados ficam em manutenção até serem reparados.</p>
         </div>
-
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                @if($devolutions->isEmpty())
-                    <p class="text-muted text-center my-4">Não existem devoluções registadas.</p>
-                @else
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
-                            <tr>
-                                <th>ID</th>
-                                <th>Empréstimo</th>
-                                <th>Utilizador</th>
-                                <th>Equipamento</th>
-                                <th>Data de Devolução</th>
-                                <th>Estado na Entrega</th>
-                                <th>Recebido por</th>
-                                <th class="text-end">Ações</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach($devolutions as $devolution)
-                                <tr>
-                                    <td>#{{ $devolution->id }}</td>
-                                    <td>#{{ $devolution->loan_id }}</td>
-                                    <td class="fw-semibold">{{ $devolution->loan->user->name ?? 'N/D' }}</td>
-                                    <td>
-                                        {{ $devolution->loan->equipment->name ?? 'N/D' }}
-                                        <small class="text-muted d-block"><code>{{ $devolution->loan->serial_number ?? '' }}</code></small>
-                                    </td>
-                                    <td>{{ \Carbon\Carbon::parse($devolution->returned_at)->format('d/m/Y H:i') }}</td>
-                                    <td>
-                                        @switch($devolution->condition_on_return)
-                                            @case('good')
-                                                <span class="badge bg-success">Bom Estado</span>
-                                                @break
-                                            @case('damaged')
-                                                <span class="badge bg-danger">Danificado</span>
-                                                @break
-                                            @case('maintenance')
-                                                <span class="badge bg-warning text-dark">Manutenção</span>
-                                                @break
-                                            @default
-                                                <span class="badge bg-secondary">{{ $devolution->condition_on_return }}</span>
-                                        @endswitch
-                                    </td>
-                                    <td>{{ $devolution->receiver->name ?? 'N/D' }}</td>
-                                    <td class="text-end">
-                                        <a href="{{ route('devolutions.show', $devolution) }}" class="btn btn-sm btn-outline-secondary">Ver</a>
-                                        <a href="{{ route('devolutions.edit', $devolution) }}" class="btn btn-sm btn-outline-primary">Editar</a>
-                                        <form action="{{ route('devolutions.destroy', $devolution) }}" method="POST" class="d-inline" onsubmit="return confirm('Tens a certeza que queres eliminar este registo de devolução?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    <!-- Paginação -->
-                    <div class="mt-3">
-                        {{ $devolutions->links() }}
-                    </div>
-                @endif
-            </div>
-        </div>
+        <a href="{{ route('devolutions.create') }}" class="btn btn-primary">
+            <i class="bi bi-arrow-return-left me-1" aria-hidden="true"></i>Registar devolução
+        </a>
     </div>
+
+    @if($devolutions->isEmpty())
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-arrow-return-left fs-2 text-muted" aria-hidden="true"></i>
+                <h2 class="h5 mt-3">Ainda não há devoluções</h2>
+                <p class="text-muted mb-3">Quando um equipamento emprestado regressar, registe aqui a devolução.</p>
+                <a href="{{ route('devolutions.create') }}" class="btn btn-outline-primary">Registar devolução</a>
+            </div>
+        </div>
+    @else
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th scope="col" class="ps-3">Nº</th>
+                        <th scope="col">Equipamento</th>
+                        <th scope="col">Requisitante</th>
+                        <th scope="col">Devolvido em</th>
+                        <th scope="col">Condição</th>
+                        <th scope="col">Recebido por</th>
+                        <th scope="col" class="text-end pe-3">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach($devolutions as $devolution)
+                        <tr>
+                            <td class="ps-3 text-muted">#{{ $devolution->id }}</td>
+                            <td>
+                                <span class="fw-bold">{{ $devolution->loan->equipment->name ?? 'Equipamento removido' }}</span>
+                                <div class="small text-muted">{{ $devolution->loan->serial_number ?? '' }}, empréstimo #{{ $devolution->loan_id }}</div>
+                            </td>
+                            <td>{{ $devolution->loan->user->name ?? 'Utilizador removido' }}</td>
+                            <td>{{ $devolution->returned_at->format('d/m/Y H:i') }}</td>
+                            <td><span class="{{ $devolution->conditionClass() }}">{{ $devolution->conditionLabel() }}</span></td>
+                            <td>{{ $devolution->receiver->name ?? 'Sem registo' }}</td>
+                            <td class="text-end pe-3 text-nowrap">
+                                <a href="{{ route('devolutions.show', $devolution) }}" class="btn btn-sm btn-outline-secondary btn-icon" title="Ver" aria-label="Ver devolução #{{ $devolution->id }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                                <a href="{{ route('devolutions.edit', $devolution) }}" class="btn btn-sm btn-outline-primary btn-icon" title="Editar" aria-label="Editar devolução #{{ $devolution->id }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                <form action="{{ route('devolutions.destroy', $devolution) }}" method="POST" class="d-inline" onsubmit="return confirm('Apagar esta devolução? O empréstimo volta a ficar em aberto.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Apagar" aria-label="Apagar devolução #{{ $devolution->id }}"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            {{ $devolutions->links() }}
+        </div>
+    @endif
 @endsection

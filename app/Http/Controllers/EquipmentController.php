@@ -29,7 +29,10 @@ class EquipmentController extends Controller
 
     public function create()
     {
-        return view('equipment.create');
+        // Categorias existentes, sugeridas no formulário para manter os nomes iguais
+        $categories = $this->equipmentService->getCategories();
+
+        return view('equipment.create', compact('categories'));
     }
 
     public function store(EquipmentRequest $request)
@@ -46,7 +49,9 @@ class EquipmentController extends Controller
 
     public function edit(Equipment $equipment)
     {
-        return view('equipment.edit', compact('equipment'));
+        $categories = $this->equipmentService->getCategories();
+
+        return view('equipment.edit', compact('equipment', 'categories'));
     }
 
     public function update(EquipmentRequest $request, Equipment $equipment)

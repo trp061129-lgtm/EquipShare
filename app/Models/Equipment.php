@@ -59,4 +59,45 @@ class Equipment extends Model
     {
         return $this->status === 'available';
     }
+
+    // Nome do estado como aparece na interface
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'available' => 'Disponível',
+            'borrowed' => 'Emprestado',
+            'maintenance' => 'Em manutenção',
+            default => 'Indisponível',
+        };
+    }
+
+    // Classe CSS do estado (definida em public/css/equipshare.css)
+    public function statusClass(): string
+    {
+        return match ($this->status) {
+            'available' => 'es-estado es-estado-disponivel',
+            'borrowed' => 'es-estado es-estado-emprestado',
+            'maintenance' => 'es-estado es-estado-manutencao',
+            default => 'es-estado es-estado-indisponivel',
+        };
+    }
+
+    // Ícone (Bootstrap Icons) que representa a categoria
+    public function categoryIcon(): string
+    {
+        return self::iconForCategory($this->category);
+    }
+
+    public static function iconForCategory(?string $category): string
+    {
+        return match ($category) {
+            'Audiovisual' => 'bi-projector',
+            'Informática' => 'bi-laptop',
+            'Fotografia e vídeo' => 'bi-camera-video',
+            'Som' => 'bi-mic',
+            'Laboratório' => 'bi-eyedropper',
+            'Trabalho de campo' => 'bi-compass',
+            default => 'bi-box-seam',
+        };
+    }
 }

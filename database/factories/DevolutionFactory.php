@@ -14,7 +14,13 @@ class DevolutionFactory extends Factory
             'loan_id' => Loan::factory(),
             'returned_at' => fake()->dateTimeBetween('-1 month', 'now'),
             'condition_on_return' => fake()->randomElement(['good', 'damaged', 'maintenance']),
-            'observations' => fake()->optional()->sentence(),
+            'observations' => fake()->optional()->randomElement([
+                'Devolvido completo e limpo.',
+                'Falta o cabo de alimentação; o requisitante fica de o entregar.',
+                'Mala de transporte com o fecho estragado.',
+                'Bateria entregue descarregada.',
+                'Ligeiros riscos na caixa, sem efeito no funcionamento.',
+            ]),
             'received_by_user_id' => User::factory()->admin()
         ];
     }

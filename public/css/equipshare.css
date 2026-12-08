@@ -1,0 +1,482 @@
+/*
+ * EquipShare — tema visual da Universidade dos Açores
+ *
+ * Um só lugar para as cores, a letra e os ajustes ao Bootstrap 5.
+ * As cores vêm da paisagem açoriana: basalto, Atlântico, hortênsia,
+ * pastagem, ocre e lava, sobre o branco da cal.
+ */
+
+/* ---------- Fontes (alojadas no próprio projeto, ver public/fonts/LICENSE.txt) ---------- */
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/bricolage-grotesque-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/bricolage-grotesque-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Atkinson Hyperlegible';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Atkinson Hyperlegible';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Atkinson Hyperlegible';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');
+}
+
+/* ---------- Valores do tema ---------- */
+:root {
+    --es-basalto: #2e3238;      /* menu, títulos, texto forte */
+    --es-atlantico: #1d4e6e;    /* cor principal: botões e ligações */
+    --es-atlantico-escuro: #163c55;
+    --es-hortensia: #5a67c9;    /* destaque e foco */
+    --es-pastagem: #2f7a4a;     /* disponível / sucesso */
+    --es-ocre: #b7791f;         /* pendente / aviso */
+    --es-lava: #b3412e;         /* erro / manutenção */
+    --es-cal: #f4f6f8;          /* fundo das páginas */
+    --es-linha: #dce1e7;        /* contornos */
+    --es-texto-suave: #5b6470;  /* texto secundário (contraste AA sobre branco e cal) */
+
+    --es-fonte-titulos: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --es-fonte-texto: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+
+    /* Bootstrap 5.3: as mesmas cores através das suas variáveis */
+    --bs-body-font-family: var(--es-fonte-texto);
+    --bs-body-font-size: 1rem;
+    --bs-body-line-height: 1.55;
+    --bs-body-color: #23272d;
+    --bs-body-bg: var(--es-cal);
+    --bs-secondary-color: var(--es-texto-suave);
+    --bs-border-color: var(--es-linha);
+    --bs-border-radius: .5rem;
+    --bs-border-radius-lg: .75rem;
+    --bs-link-color: var(--es-atlantico);
+    --bs-link-color-rgb: 29, 78, 110;
+    --bs-link-hover-color: var(--es-atlantico-escuro);
+    --bs-link-hover-color-rgb: 22, 60, 85;
+    --bs-primary: var(--es-atlantico);
+    --bs-primary-rgb: 29, 78, 110;
+    --bs-success: var(--es-pastagem);
+    --bs-success-rgb: 47, 122, 74;
+    --bs-warning: var(--es-ocre);
+    --bs-warning-rgb: 183, 121, 31;
+    --bs-danger: var(--es-lava);
+    --bs-danger-rgb: 179, 65, 46;
+    --bs-info: var(--es-hortensia);
+    --bs-info-rgb: 90, 103, 201;
+    --bs-secondary-rgb: 91, 100, 112;
+    --bs-dark: var(--es-basalto);
+    --bs-dark-rgb: 46, 50, 56;
+    --bs-focus-ring-color: rgba(90, 103, 201, .35);
+}
+
+/* ---------- Tipografia ---------- */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.navbar-brand {
+    font-family: var(--es-fonte-titulos);
+    color: var(--es-basalto);
+    letter-spacing: -.01em;
+}
+h1, .h1 { font-weight: 700; }
+h2, h3, h4, h5, h6, .h2, .h3, .h4, .h5, .h6 { font-weight: 600; }
+.text-muted { color: var(--es-texto-suave) !important; }
+.text-dark { color: var(--es-basalto) !important; }
+code {
+    color: var(--es-basalto);
+    background: var(--es-cal);
+    border: 1px solid var(--es-linha);
+    border-radius: .25rem;
+    padding: .05rem .35rem;
+    font-size: .85em;
+}
+
+/* Campos de formulário sobre branco, mesmo com o fundo das páginas em cal */
+.form-control, .form-select, .input-group-text { background-color: #fff; }
+.form-control::placeholder { color: #7a838e; }
+.form-label { font-weight: 700; }
+
+/* Foco sempre visível ao navegar com o teclado */
+:focus-visible {
+    outline: 3px solid var(--es-hortensia);
+    outline-offset: 2px;
+}
+.btn:focus-visible, .form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+.form-control:focus, .form-select:focus { border-color: var(--es-hortensia); }
+
+/* ---------- Menu ---------- */
+.es-navbar {
+    background: var(--es-basalto);
+    border-bottom: 3px solid var(--es-atlantico);
+}
+.es-navbar .navbar-brand {
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    line-height: 1.1;
+}
+.es-navbar .navbar-brand:hover { color: #fff; }
+.es-navbar .es-brand-mark {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: .5rem;
+    background: var(--es-atlantico);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+.es-navbar .es-brand-sub {
+    display: block;
+    font-family: var(--es-fonte-texto);
+    font-weight: 400;
+    font-size: .75rem;
+    color: #c4cad3;
+    letter-spacing: 0;
+}
+.es-navbar .nav-link {
+    color: #dfe3e8;
+    border-radius: .375rem;
+    padding: .45rem .7rem !important;
+}
+.es-navbar .nav-link:hover,
+.es-navbar .nav-link:focus-visible { color: #fff; background: rgba(255, 255, 255, .08); }
+.es-navbar .nav-link.active {
+    color: #fff;
+    box-shadow: inset 0 -3px 0 var(--es-hortensia);
+    border-radius: .375rem .375rem 0 0;
+}
+.es-navbar .es-nav-gestao .nav-link { color: #f1d9a6; }
+.es-navbar .es-nav-gestao .nav-link.active,
+.es-navbar .es-nav-gestao .nav-link:hover { color: #fff; }
+.es-navbar .dropdown-menu { border: 1px solid var(--es-linha); }
+
+/* ---------- Página inicial: faixa de entrada ---------- */
+.es-hero {
+    background: var(--es-atlantico);
+    color: #fff;
+    padding: 3.5rem 0 3rem;
+}
+.es-hero h1 {
+    color: #fff;
+    font-size: clamp(2rem, 4.5vw, 3.1rem);
+    line-height: 1.08;
+    max-width: 18ch;
+    margin-bottom: 1rem;
+}
+.es-hero p.lead {
+    color: #d7e4ee;
+    max-width: 58ch;
+    font-size: 1.15rem;
+}
+.es-hero .es-search {
+    max-width: 40rem;
+    background: #fff;
+    border-radius: .75rem;
+    padding: .4rem;
+    display: flex;
+    gap: .4rem;
+}
+.es-hero .es-search .form-control {
+    border: 0;
+    font-size: 1.1rem;
+    padding: .7rem .9rem;
+}
+.es-hero .es-search .form-control:focus { box-shadow: none; }
+.es-hero .es-search .btn { white-space: nowrap; display: inline-flex; align-items: center; }
+.es-hero .es-search:focus-within { outline: 3px solid var(--es-hortensia); outline-offset: 2px; }
+.es-hero .es-campus {
+    color: #d7e4ee;
+    font-size: .95rem;
+    margin-top: 1.25rem;
+}
+.es-hero .es-campus i { color: #aab6f0; }
+
+/* Onda de calçada portuguesa, basalto sobre cal, a fechar a faixa */
+.es-calcada {
+    height: 32px;
+    background-color: var(--es-cal);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='32' viewBox='0 0 96 32'%3E%3Cpath d='M0 10 C12 2 36 2 48 10 C60 18 84 18 96 10 L96 22 C84 30 60 30 48 22 C36 14 12 14 0 22 Z' fill='%232e3238'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: center;
+    margin-bottom: 2rem;
+}
+
+/* Categorias com equipamentos disponíveis */
+.es-categorias {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .75rem;
+}
+@media (min-width: 576px) { .es-categorias { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px) { .es-categorias { grid-template-columns: repeat(3, 1fr); } }
+.es-categoria {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .85rem 1rem;
+    background: #fff;
+    border: 1px solid var(--es-linha);
+    border-radius: .75rem;
+    color: var(--es-basalto);
+    text-decoration: none;
+}
+.es-categoria:hover { border-color: var(--es-atlantico); color: var(--es-basalto); }
+.es-categoria .es-cat-nome { font-weight: 700; display: block; }
+.es-categoria .es-cat-total { color: var(--es-texto-suave); font-size: .9rem; }
+
+/* Ícone de categoria (quadrado de cor) */
+.es-cat-icone {
+    flex: 0 0 auto;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: .6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    background: #e6edf3;
+    color: var(--es-atlantico);
+}
+.es-cat-icone.lg { width: 3.4rem; height: 3.4rem; font-size: 1.6rem; border-radius: .75rem; }
+
+/* ---------- Cabeçalho das páginas ---------- */
+.es-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin: .5rem 0 1.5rem;
+}
+.es-page-header h1 { font-size: 1.75rem; margin-bottom: .25rem; }
+.es-page-header p { color: var(--es-texto-suave); margin: 0; max-width: 65ch; }
+
+/* ---------- Superfícies ---------- */
+.card {
+    --bs-card-border-color: var(--es-linha);
+    --bs-card-border-radius: .75rem;
+    --bs-card-inner-border-radius: calc(.75rem - 1px);
+    --bs-card-cap-bg: #fff;
+}
+.card.shadow-sm, .card.shadow-lg { box-shadow: none !important; }
+.card.border-0 { border: 1px solid var(--es-linha) !important; }
+.card-header.bg-dark {
+    background: var(--es-basalto) !important;
+}
+.card-header.bg-dark, .card-header.bg-dark h1, .card-header.bg-dark h2,
+.card-header.bg-dark h3, .card-header.bg-dark h4, .card-header.bg-dark h5 { color: #fff; }
+
+/* Cartão de equipamento no catálogo */
+.es-equip {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fff;
+    border: 1px solid var(--es-linha);
+    border-radius: .75rem;
+    padding: 1.1rem 1.1rem 1rem;
+}
+.es-equip:hover { border-color: #b9c4cf; }
+.es-equip h2, .es-equip h3 { font-size: 1.1rem; margin: .75rem 0 .35rem; }
+.es-equip h2 a, .es-equip h3 a { color: var(--es-basalto); text-decoration: none; }
+.es-equip h2 a:hover, .es-equip h3 a:hover { color: var(--es-atlantico); text-decoration: underline; }
+.es-equip p { color: var(--es-texto-suave); font-size: .95rem; flex-grow: 1; }
+.es-equip .es-equip-rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    border-top: 1px solid var(--es-linha);
+    padding-top: .75rem;
+    margin-top: .25rem;
+}
+
+/* ---------- Estados ---------- */
+.es-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .85rem;
+    font-weight: 700;
+    padding: .2rem .6rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.es-estado::before {
+    content: '';
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+.es-estado-disponivel { background: #e3f1e8; color: #23603a; }
+.es-estado-emprestado { background: #e6edf3; color: var(--es-atlantico); }
+.es-estado-manutencao { background: #f8e4e0; color: #933422; }
+.es-estado-indisponivel { background: #eceef1; color: #4a525c; }
+
+/* Etiquetas do Bootstrap com as cores do tema e texto legível */
+.badge { font-weight: 700; padding: .38em .65em; }
+.badge.bg-warning { color: #2e2208 !important; background-color: #f2d49b !important; }
+.badge.bg-info { color: #fff !important; }
+.badge.bg-secondary { background-color: #e6e9ed !important; color: #3a414a !important; }
+
+/* ---------- Tabelas ---------- */
+.table { --bs-table-hover-bg: #f2f5f8; margin-bottom: 0; }
+.table > thead th,
+.table > thead.table-dark th,
+.table > thead.table-light th {
+    background: #eef1f4;
+    color: var(--es-basalto);
+    font-weight: 700;
+    font-size: .9rem;
+    border-bottom: 1px solid var(--es-linha);
+    white-space: nowrap;
+}
+.table > :not(caption) > * > * { padding: .75rem .75rem; }
+
+/* ---------- Botões ---------- */
+.btn { font-weight: 700; --bs-btn-border-radius: .5rem; }
+.btn-primary {
+    --bs-btn-bg: var(--es-atlantico);
+    --bs-btn-border-color: var(--es-atlantico);
+    --bs-btn-hover-bg: var(--es-atlantico-escuro);
+    --bs-btn-hover-border-color: var(--es-atlantico-escuro);
+    --bs-btn-active-bg: var(--es-atlantico-escuro);
+    --bs-btn-active-border-color: var(--es-atlantico-escuro);
+    --bs-btn-disabled-bg: var(--es-atlantico);
+    --bs-btn-disabled-border-color: var(--es-atlantico);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--es-atlantico);
+    --bs-btn-border-color: var(--es-atlantico);
+    --bs-btn-hover-bg: var(--es-atlantico);
+    --bs-btn-hover-border-color: var(--es-atlantico);
+    --bs-btn-active-bg: var(--es-atlantico-escuro);
+    --bs-btn-active-border-color: var(--es-atlantico-escuro);
+}
+.btn-success {
+    --bs-btn-bg: var(--es-pastagem);
+    --bs-btn-border-color: var(--es-pastagem);
+    --bs-btn-hover-bg: #256139;
+    --bs-btn-hover-border-color: #256139;
+    --bs-btn-active-bg: #256139;
+}
+.btn-outline-success {
+    --bs-btn-color: var(--es-pastagem);
+    --bs-btn-border-color: var(--es-pastagem);
+    --bs-btn-hover-bg: var(--es-pastagem);
+    --bs-btn-hover-border-color: var(--es-pastagem);
+}
+.btn-danger {
+    --bs-btn-bg: var(--es-lava);
+    --bs-btn-border-color: var(--es-lava);
+    --bs-btn-hover-bg: #933422;
+    --bs-btn-hover-border-color: #933422;
+    --bs-btn-active-bg: #933422;
+}
+.btn-outline-danger {
+    --bs-btn-color: var(--es-lava);
+    --bs-btn-border-color: var(--es-lava);
+    --bs-btn-hover-bg: var(--es-lava);
+    --bs-btn-hover-border-color: var(--es-lava);
+}
+.btn-dark {
+    --bs-btn-bg: var(--es-basalto);
+    --bs-btn-border-color: var(--es-basalto);
+}
+.btn-outline-secondary {
+    --bs-btn-color: #3a414a;
+    --bs-btn-border-color: #b9c1ca;
+    --bs-btn-hover-bg: #eef1f4;
+    --bs-btn-hover-color: var(--es-basalto);
+    --bs-btn-hover-border-color: #9aa4af;
+}
+.btn-outline-info {
+    --bs-btn-color: var(--es-atlantico);
+    --bs-btn-border-color: #b9c1ca;
+    --bs-btn-hover-bg: #eef1f4;
+    --bs-btn-hover-color: var(--es-atlantico);
+    --bs-btn-hover-border-color: #9aa4af;
+}
+/* Botões só com ícone nas tabelas: área de toque confortável */
+.btn-icon { min-width: 2.25rem; min-height: 2.25rem; display: inline-flex; align-items: center; justify-content: center; }
+
+/* ---------- Avisos ---------- */
+.alert { border-radius: .75rem; border-width: 1px; }
+.alert-success { background: #e3f1e8; border-color: #b9dcc5; color: #1e4f30; }
+.alert-danger { background: #f8e4e0; border-color: #eabbb2; color: #7a2b1c; }
+.alert-info { background: #e8ebf8; border-color: #c6ccef; color: #2f3778; }
+.alert .bi { margin-right: .35rem; }
+
+/* ---------- Paginação ---------- */
+.pagination {
+    --bs-pagination-color: var(--es-atlantico);
+    --bs-pagination-active-bg: var(--es-atlantico);
+    --bs-pagination-active-border-color: var(--es-atlantico);
+    --bs-pagination-focus-box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+
+/* ---------- Rodapé ---------- */
+.es-footer {
+    background: var(--es-basalto);
+    color: #c4cad3;
+    padding: 1.75rem 0;
+    font-size: .92rem;
+}
+.es-footer strong { color: #fff; font-family: var(--es-fonte-titulos); }
+.es-footer a { color: #fff; }
+
+/* ---------- Autenticação ---------- */
+.es-auth {
+    max-width: 28rem;
+    margin: 2rem auto 3rem;
+}
+.es-auth .card-body { padding: 2rem; }
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- Painel de controlo ---------- */
+.es-metrica { color: var(--es-basalto); }
+.es-metrica:hover { border-color: var(--es-atlantico) !important; color: var(--es-basalto); }
+.es-metrica .es-metrica-valor {
+    display: block;
+    font-family: var(--es-fonte-titulos);
+    font-weight: 700;
+    font-size: 2.2rem;
+    line-height: 1.1;
+}
+.es-metrica .es-metrica-nome { color: var(--es-texto-suave); }
+/* Só os números que pedem ação ganham cor */
+.es-metrica-atencao { border-left: 4px solid var(--es-ocre) !important; }
+.es-metrica-alerta { border-left: 4px solid var(--es-lava) !important; }
+.es-metrica-alerta .es-metrica-valor { color: var(--es-lava); }
+.progress { --bs-progress-bg: #e6e9ed; --bs-progress-bar-bg: var(--es-atlantico); }
+
+/* Estado pendente (reservas) */
+.es-estado-pendente { background: #f7ebd5; color: #6e470d; }

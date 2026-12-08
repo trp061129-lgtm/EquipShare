@@ -1,57 +1,106 @@
 @extends('layouts.app')
 
-@section('content')
-    <!-- Secção Hero / Apresentação -->
-    <div class="p-5 mb-4 bg-primary text-white rounded-3 shadow-sm">
-        <div class="container-fluid py-3">
-            <h1 class="display-5 fw-bold">Bem-vindo ao EquipShare</h1>
-            <p class="col-md-8 fs-4">
-                A plataforma ideal para consulta, gestão e controlo de reservas e empréstimos de equipamentos de forma simples e rápida.
+@section('hero')
+    <section class="es-hero" aria-labelledby="hero-titulo">
+        <div class="container">
+            <h1 id="hero-titulo">Requisitar equipamentos na Universidade dos Açores</h1>
+            <p class="lead mb-4">
+                Projetores, portáteis, câmaras, material de laboratório e de trabalho de campo.
+                Veja o que está disponível, peça a reserva e levante o equipamento no campus indicado.
             </p>
-            <div class="mt-4">
+
+            <form action="{{ route('equipment.index') }}" method="GET" class="es-search" role="search">
+                <label for="pesquisa-inicio" class="visually-hidden">Pesquisar equipamentos</label>
+                <input type="search" id="pesquisa-inicio" name="search" class="form-control" placeholder="Ex.: projetor, GPS">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-search me-1" aria-hidden="true"></i>Pesquisar
+                </button>
+            </form>
+
+            <p class="es-campus mb-0">
+                <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Levantamento nos campus de Ponta Delgada, Angra do Heroísmo e Horta
                 @auth
-                    <!-- O botão do Dashboard aparece apenas se for Administrador -->
                     @if(auth()->user()->isAdmin())
-                        <a href="{{ route('dashboard') }}" class="btn btn-light btn-lg fw-bold text-primary">Ir para o Dashboard</a>
-                    @else
-                        <!-- O que um utilizador normal vê ao iniciar sessão (ex: ver equipamentos) -->
-                        <a href="{{ route('equipment.index') }}" class="btn btn-light btn-lg fw-bold text-primary">Ver Equipamentos</a>
+                        <span class="d-block d-md-inline ms-md-3 mt-2 mt-md-0">
+                            <a href="{{ route('dashboard') }}" class="link-light">Abrir o painel de controlo</a>
+                        </span>
                     @endif
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-light btn-lg fw-bold text-primary me-2">Iniciar Sessão</a>
-                    <a href="{{ route('equipment.index') }}" class="btn btn-outline-light btn-lg">Ver Equipamentos</a>
                 @endauth
+            </p>
+        </div>
+    </section>
+    <div class="es-calcada" aria-hidden="true"></div>
+@endsection
+
+@section('content')
+    <!-- Categorias -->
+    @if($categories->isNotEmpty())
+        <section class="mb-5" aria-labelledby="titulo-categorias">
+            <h2 id="titulo-categorias" class="h4 mb-3">Procurar por categoria</h2>
+            <div class="es-categorias">
+                @foreach($categories as $category)
+                    <a href="{{ route('equipment.index', ['category' => $category->category]) }}" class="es-categoria">
+                        <span class="es-cat-icone" aria-hidden="true"><i class="bi {{ \App\Models\Equipment::iconForCategory($category->category) }}"></i></span>
+                        <span>
+                            <span class="es-cat-nome">{{ $category->category }}</span>
+                            <span class="es-cat-total">{{ (int) $category->available }} de {{ $category->total }} disponíveis</span>
+                        </span>
+                    </a>
+                @endforeach
             </div>
-        </div>
-    </div>
+        </section>
+    @endif
 
-    <!-- Destaques de Equipamentos Disponíveis -->
-    <div class="row mb-4">
-        <div class="col-md-12 d-flex justify-content-between align-items-center">
-            <h2>Equipamentos em Destaque</h2>
-            <a href="{{ route('equipment.index') }}" class="btn btn-outline-primary">Ver Todos</a>
+    <!-- Disponíveis agora -->
+    <section class="mb-5" aria-labelledby="titulo-disponiveis">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+            <h2 id="titulo-disponiveis" class="h4 mb-0">Disponíveis agora</h2>
+            <a href="{{ route('equipment.index') }}">Ver o catálogo completo</a>
         </div>
-    </div>
 
-    <div class="row g-4">
-        @forelse($featuredEquipment as $item)
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        <span class="badge bg-info mb-2">{{ $item->category ?? 'Geral' }}</span>
-                        <h5 class="card-title fw-bold">{{ $item->name }}</h5>
-                        <p class="card-text text-muted">{{ Str::limit($item->description, 90) }}</p>
-                    </div>
-                    <div class="card-footer bg-white border-0 d-flex justify-content-between align-items-center pb-3">
-                        <span class="badge bg-success">Disponível</span>
-                        <a href="{{ route('equipment.show', $item->id) }}" class="btn btn-sm btn-primary">Ver Detalhes</a>
+        <div class="row g-3">
+            @forelse($featuredEquipment as $item)
+                <div class="col-sm-6 col-lg-4">
+                    @include('equipment._card', ['equipment' => $item, 'headingLevel' => 3])
+                </div>
+            @empty
+                <div class="col-12">
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>Neste momento não há equipamentos disponíveis. Consulte o catálogo para ver quando voltam a estar livres.
                     </div>
                 </div>
-            </div>
-        @empty
-            <div class="col-md-12">
-                <div class="alert alert-info">Nenhum equipamento disponível de momento.</div>
-            </div>
-        @endforelse
-    </div>
+            @endforelse
+        </div>
+    </section>
+
+    <!-- Como funciona: é mesmo uma sequência, por isso vai numerada -->
+    <section aria-labelledby="titulo-passos">
+        <h2 id="titulo-passos" class="h4 mb-3">Como funciona</h2>
+        <ol class="row g-3 list-unstyled mb-0">
+            <li class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 mb-1"><i class="bi bi-1-circle me-2 text-primary" aria-hidden="true"></i>Peça a reserva</h3>
+                        <p class="text-muted mb-0">Escolha o equipamento e as datas em que precisa dele. É preciso ter sessão iniciada.</p>
+                    </div>
+                </div>
+            </li>
+            <li class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 mb-1"><i class="bi bi-2-circle me-2 text-primary" aria-hidden="true"></i>Aguarde a aprovação</h3>
+                        <p class="text-muted mb-0">Os serviços confirmam que o equipamento está livre. O estado aparece em «As minhas reservas».</p>
+                    </div>
+                </div>
+            </li>
+            <li class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 mb-1"><i class="bi bi-3-circle me-2 text-primary" aria-hidden="true"></i>Levante e devolva</h3>
+                        <p class="text-muted mb-0">Levante o equipamento no campus indicado e devolva-o até à data combinada, nas mesmas condições.</p>
+                    </div>
+                </div>
+            </li>
+        </ol>
+    </section>
 @endsection
