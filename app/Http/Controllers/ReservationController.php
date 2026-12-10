@@ -63,7 +63,12 @@ class ReservationController extends Controller
             ->take(10)
             ->get();
 
-        return compact('openLoans', 'overdueLoans', 'dueSoonLoans', 'pastLoans');
+        // Números do resumo no topo da página
+        $pendingCount = Reservation::where('user_id', $userId)->where('status', 'pending')->count();
+        $toPickUpCount = Reservation::where('user_id', $userId)->where('status', 'approved')
+            ->whereDoesntHave('loan')->where('requested_end_date', '>=', now())->count();
+
+        return compact('openLoans', 'overdueLoans', 'dueSoonLoans', 'pastLoans', 'pendingCount', 'toPickUpCount');
     }
 
     // Métodos para o Administrador aceitar ou rejeitar reservas

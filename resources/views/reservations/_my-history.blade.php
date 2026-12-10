@@ -1,7 +1,9 @@
 {{-- Utilizador: histórico dos empréstimos já devolvidos --}}
-@if($pastLoans->isNotEmpty())
-    <h2 class="h5 mt-4 mb-3">Histórico de empréstimos</h2>
-    <div class="card">
+<h2 class="h5 mt-4 mb-3">Histórico de empréstimos</h2>
+<div class="card">
+    @if($pastLoans->isEmpty())
+        <div class="card-body text-muted">Ainda não devolveu nenhum equipamento.</div>
+    @else
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead>
@@ -33,5 +35,5 @@
                 </tbody>
             </table>
         </div>
-    </div>
-@endif
+    @endif
+</div>

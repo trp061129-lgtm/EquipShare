@@ -15,9 +15,39 @@
     </div>
 @endforeach
 
-@if($openLoans->isNotEmpty())
-    <h2 class="h5 mb-3">Equipamentos que tem consigo</h2>
-    <div class="card mb-4">
+<!-- Resumo -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card h-100 es-metrica {{ $overdueLoans->isNotEmpty() ? 'es-metrica-alerta' : '' }}">
+            <div class="card-body">
+                <span class="es-metrica-valor">{{ $openLoans->count() }}</span>
+                <span class="es-metrica-nome">Equipamentos por devolver</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card h-100 es-metrica">
+            <div class="card-body">
+                <span class="es-metrica-valor">{{ $pendingCount }}</span>
+                <span class="es-metrica-nome">Reservas à espera de aprovação</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card h-100 es-metrica">
+            <div class="card-body">
+                <span class="es-metrica-valor">{{ $toPickUpCount }}</span>
+                <span class="es-metrica-nome">Reservas aprovadas por levantar</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Equipamentos que tem consigo</h2>
+<div class="card mb-4">
+    @if($openLoans->isEmpty())
+        <div class="card-body text-muted">Não tem nenhum equipamento por devolver.</div>
+    @else
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead>
@@ -43,7 +73,7 @@
                 </tbody>
             </table>
         </div>
-    </div>
-@endif
+    @endif
+</div>
 
 <h2 class="h5 mb-3">Pedidos de reserva</h2>
