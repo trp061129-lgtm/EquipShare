@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 /**
- * Alertas de devolução (RF15): avisos por email e área pessoal do utilizador.
+ * Alertas de devolução (RF15): avisos por email e secções pessoais em "As minhas reservas".
  */
 class ReturnReminderTest extends TestCase
 {
@@ -99,7 +99,7 @@ class ReturnReminderTest extends TestCase
         $this->assertStringContainsString($this->equipment->name, implode(' ', $mail->introLines));
     }
 
-    public function test_my_area_shows_alerts_and_only_the_users_own_records(): void
+    public function test_my_reservations_page_shows_loans_alerts_and_only_the_users_own_records(): void
     {
         $this->loan(['expected_return_at' => now()->subHour(), 'status' => 'overdue']);
         $other = Equipment::factory()->create();
@@ -119,7 +119,7 @@ class ReturnReminderTest extends TestCase
             'requested_end_date' => now()->addDays(4),
         ]);
 
-        $this->actingAs($this->user)->get('/my-area')
+        $this->actingAs($this->user)->get('/reservations')
             ->assertOk()
             ->assertSee('Devolução em atraso')
             ->assertSee($this->equipment->name)
@@ -127,8 +127,12 @@ class ReturnReminderTest extends TestCase
             ->assertDontSee($other->name);
     }
 
-    public function test_guests_cannot_open_my_area(): void
+    public function test_admins_do_not_see_the_personal_loan_sections(): void
     {
-        $this->get('/my-area')->assertRedirect('/login');
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->get('/reservations')
+            ->assertOk()
+            ->assertDontSee('Equipamentos que tem consigo');
     }
 }

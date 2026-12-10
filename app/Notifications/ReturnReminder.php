@@ -45,7 +45,7 @@ class ReturnReminder extends Notification
         }
 
         return $message
-            ->action('Ver os meus empréstimos', route('my-area'))
+            ->action('Ver as minhas reservas e empréstimos', route('reservations.index'))
             ->line('Se já devolveu o equipamento, ignore esta mensagem.');
     }
 }
