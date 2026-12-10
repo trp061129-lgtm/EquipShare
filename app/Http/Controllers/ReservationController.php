@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ReservationRequest;
 use App\Models\Equipment;
+use App\Models\Loan;
 use App\Models\Reservation;
 use App\Services\EquipmentService;
 use App\Services\LoanService;
@@ -30,9 +31,39 @@ class ReservationController extends Controller
                 ->where('user_id', $user->id)
                 ->latest()
                 ->paginate(15);
+
+            // Área pessoal (RF15): empréstimos, alertas de devolução e histórico do próprio utilizador
+            return view('reservations.index', array_merge(compact('reservations'), $this->myLoans($user->id)));
         }
 
         return view('reservations.index', compact('reservations'));
+    }
+
+    /**
+     * Empréstimos do utilizador para a página "As minhas reservas":
+     * por devolver (os mais urgentes primeiro), alertas e histórico dos devolvidos.
+     */
+    private function myLoans(int $userId): array
+    {
+        $openLoans = Loan::with('equipment')
+            ->where('user_id', $userId)
+            ->whereIn('status', ['active', 'overdue'])
+            ->orderBy('expected_return_at')
+            ->get();
+
+        // Alertas: em atraso, ou a entregar nas próximas 48 horas
+        $overdueLoans = $openLoans->filter(fn (Loan $loan) => $loan->status === 'overdue' || $loan->expected_return_at->isPast());
+        $dueSoonLoans = $openLoans->diff($overdueLoans)
+            ->filter(fn (Loan $loan) => $loan->expected_return_at->lte(now()->addHours(48)));
+
+        $pastLoans = Loan::with(['equipment', 'devolution'])
+            ->where('user_id', $userId)
+            ->where('status', 'returned')
+            ->latest('borrowed_at')
+            ->take(10)
+            ->get();
+
+        return compact('openLoans', 'overdueLoans', 'dueSoonLoans', 'pastLoans');
     }
 
     // Métodos para o Administrador aceitar ou rejeitar reservas

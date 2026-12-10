@@ -12,7 +12,7 @@
                 <p>Aprove ou rejeite os pedidos e registe o levantamento das reservas aprovadas.</p>
             @else
                 <h1>As minhas reservas</h1>
-                <p>O estado dos seus pedidos. Depois de aprovada, levante o equipamento no campus indicado.</p>
+                <p>Os seus pedidos de reserva, os equipamentos que tem consigo e os prazos de devolução. Depois de aprovada, levante o equipamento no campus indicado.</p>
             @endif
         </div>
         @unless($isAdmin)
@@ -21,6 +21,10 @@
             </a>
         @endunless
     </div>
+
+    @unless($isAdmin)
+        @include('reservations._my-loans')
+    @endunless
 
     @if($reservations->isEmpty())
         <div class="card">
@@ -124,4 +128,8 @@
             {{ $reservations->links() }}
         </div>
     @endif
+
+    @unless($isAdmin)
+        @include('reservations._my-history')
+    @endunless
 @endsection
