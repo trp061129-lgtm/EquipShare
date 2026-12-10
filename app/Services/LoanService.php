@@ -6,6 +6,7 @@ use App\Models\Devolution;
 use App\Models\Equipment;
 use App\Models\Loan;
 use App\Models\Unavailability;
+use App\Notifications\ReturnReminder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -62,7 +63,14 @@ class LoanService
         }
 
         DB::transaction(function () use ($loan, $data) {
-            $loan->update(array_intersect_key($data, array_flip(['expected_return_at', 'status'])));
+            $loan->fill(array_intersect_key($data, array_flip(['expected_return_at', 'status'])));
+
+            // Com uma nova data de entrega, os avisos de devolução voltam a ser enviados
+            if ($loan->isDirty('expected_return_at')) {
+                $loan->forceFill(['reminder_sent_at' => null, 'overdue_notified_at' => null]);
+            }
+
+            $loan->save();
             $this->equipmentService->refreshStatus($loan->equipment);
         });
 
@@ -151,6 +159,45 @@ class LoanService
         return Loan::where('status', 'active')
             ->where('expected_return_at', '<', now())
             ->update(['status' => 'overdue']);
+    }
+
+    /**
+     * Envia por email os avisos de devolução (corre pelo scheduler, comando loans:send-reminders):
+     * - empréstimos ativos cuja entrega é nas próximas 24 horas;
+     * - empréstimos em atraso.
+     * Cada aviso é enviado uma única vez por empréstimo.
+     *
+     * @return array{due: int, overdue: int} número de avisos enviados de cada tipo
+     */
+    public function sendReturnReminders(): array
+    {
+        $now = now();
+        $sent = ['due' => 0, 'overdue' => 0];
+
+        $dueSoon = Loan::with(['user', 'equipment'])
+            ->where('status', 'active')
+            ->whereNull('reminder_sent_at')
+            ->whereBetween('expected_return_at', [$now, $now->copy()->addDay()])
+            ->get();
+
+        foreach ($dueSoon as $loan) {
+            $loan->user?->notify(new ReturnReminder($loan, ReturnReminder::DUE));
+            $loan->forceFill(['reminder_sent_at' => $now])->save();
+            $sent['due']++;
+        }
+
+        $overdue = Loan::with(['user', 'equipment'])
+            ->where('status', 'overdue')
+            ->whereNull('overdue_notified_at')
+            ->get();
+
+        foreach ($overdue as $loan) {
+            $loan->user?->notify(new ReturnReminder($loan, ReturnReminder::OVERDUE));
+            $loan->forceFill(['overdue_notified_at' => $now])->save();
+            $sent['overdue']++;
+        }
+
+        return $sent;
     }
 
     /**

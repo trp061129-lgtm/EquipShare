@@ -42,6 +42,9 @@
                 </li>
                 @auth
                     <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('my-area') ? 'active' : '' }}" href="{{ route('my-area') }}" @if(request()->routeIs('my-area')) aria-current="page" @endif>A minha área</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('reservations.*') ? 'active' : '' }}" href="{{ route('reservations.index') }}" @if(request()->routeIs('reservations.*')) aria-current="page" @endif>
                             {{ auth()->user()->isAdmin() ? 'Reservas' : 'As minhas reservas' }}
                         </a>

@@ -66,6 +66,8 @@ class Loan extends Model
         return [
             'borrowed_at' => 'datetime',
             'expected_return_at' => 'datetime',
+            'reminder_sent_at' => 'datetime',
+            'overdue_notified_at' => 'datetime',
         ];
     }
 }

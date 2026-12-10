@@ -15,5 +15,13 @@ Artisan::command('loans:mark-overdue', function (LoanService $loanService) {
     $this->info("{$count} empréstimo(s) marcado(s) como em atraso.");
 })->purpose('Marca os empréstimos fora do prazo como em atraso');
 
-// Corre de hora a hora (requer "php artisan schedule:work" ou o scheduler do Laravel Cloud)
+// Avisa por email quem tem de devolver nas próximas 24 h ou já está em atraso (cada aviso só uma vez)
+Artisan::command('loans:send-reminders', function (LoanService $loanService) {
+    $sent = $loanService->sendReturnReminders();
+    $this->info("{$sent['due']} aviso(s) de devolução próxima e {$sent['overdue']} de atraso enviados.");
+})->purpose('Envia os avisos de devolução por email');
+
+// Correm de hora a hora (requer "php artisan schedule:work" ou o scheduler do Laravel Cloud).
+// Os avisos correm 5 minutos depois, para já apanharem os empréstimos acabados de marcar em atraso.
 Schedule::command('loans:mark-overdue')->hourly();
+Schedule::command('loans:send-reminders')->hourlyAt(5);
