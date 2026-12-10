@@ -10,6 +10,7 @@ use App\Http\Controllers\UnavailabilityController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MyAreaController;
 
 // Página Inicial Pública
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -34,6 +35,9 @@ Route::get('equipment/{equipment}', [EquipmentController::class, 'show'])->where
 Route::middleware(['auth'])->group(function () {
     // Terminar Sessão
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Área pessoal: reservas, empréstimos e alertas de devolução do próprio utilizador
+    Route::get('/my-area', [MyAreaController::class, 'index'])->name('my-area');
 
     // Editar Perfil
     Route::get('users/{user}/profile', [UserController::class, 'edit'])->name('users.edit');
