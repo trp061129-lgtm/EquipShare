@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Utilizadores não autenticados são enviados para o login
         $middleware->redirectGuestsTo('/login');
+
+        // Quem já tem sessão iniciada e abre o login volta à página inicial
+        $middleware->redirectUsersTo('/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

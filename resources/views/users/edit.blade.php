@@ -1,12 +1,17 @@
 @extends('layouts.app')
 
-@section('title', 'O meu perfil')
+@section('title', $user->id === auth()->id() ? 'O meu perfil' : 'Editar conta')
 
 @section('content')
     <div class="es-page-header">
         <div>
-            <h1>O meu perfil</h1>
-            <p>Os seus dados de acesso ao EquipShare.</p>
+            @if($user->id === auth()->id())
+                <h1>O meu perfil</h1>
+                <p>Os seus dados no EquipShare. O início de sessão e a verificação em dois passos são geridos no Auth0.</p>
+            @else
+                <h1>Editar conta</h1>
+                <p>Dados e perfil de {{ $user->name }}.</p>
+            @endif
         </div>
     </div>
 
@@ -29,33 +34,12 @@
                         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
-                    <h2 class="h5 mb-1">Palavra-passe</h2>
-                    <p class="text-muted small mb-3">Deixe em branco para manter a atual.</p>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            <label for="password" class="form-label">Nova palavra-passe</label>
-                            <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" autocomplete="new-password">
-                            @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="col-md-6">
-                            <label for="password_confirmation" class="form-label">Repetir a nova palavra-passe</label>
-                            <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" autocomplete="new-password">
-                        </div>
-                    </div>
-
-                    <h2 class="h5 mb-3">Segurança</h2>
-                    <div class="mb-4">
-                        <input type="hidden" name="two_factor_enabled" value="0">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" role="switch" id="two_factor_enabled" name="two_factor_enabled" value="1"
-                                   aria-describedby="2fa-ajuda" @checked(old('two_factor_enabled', $user->two_factor_enabled))>
-                            <label class="form-check-label fw-bold" for="two_factor_enabled">Verificação em dois passos</label>
-                        </div>
-                        <div id="2fa-ajuda" class="form-text">Ao iniciar sessão, pedimos também um código enviado para {{ $user->email }}.</div>
-                    </div>
+                    @can('access-admin')
+                        @include('users._role', ['selected' => $user->role])
+                    @endcan
 
                     <div class="d-flex justify-content-end gap-2">
-                        <a href="{{ route('home') }}" class="btn btn-outline-secondary">Cancelar</a>
+                        <a href="{{ $user->id === auth()->id() ? route('home') : route('users.index') }}" class="btn btn-outline-secondary">Cancelar</a>
                         <button type="submit" class="btn btn-primary">Guardar alterações</button>
                     </div>
                 </div>

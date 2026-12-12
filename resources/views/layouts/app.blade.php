@@ -77,9 +77,6 @@
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">Iniciar sessão</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('register') ? 'active' : '' }}" href="{{ route('register') }}">Criar conta</a>
-                    </li>
                 @else
                     <li class="nav-item dropdown">
                         <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -101,6 +98,9 @@
 
                             <a class="dropdown-item" href="{{ route('users.edit', Auth::id()) }}">
                                 <i class="bi bi-person-gear me-2" aria-hidden="true"></i>Editar o meu perfil
+                            </a>
+                            <a class="dropdown-item" href="{{ route('tokens.index') }}">
+                                <i class="bi bi-key me-2" aria-hidden="true"></i>Tokens da API
                             </a>
 
                             <div class="dropdown-divider"></div>
@@ -127,6 +127,13 @@
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="status">
             <i class="bi bi-check-circle" aria-hidden="true"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+    @endif
+
+    @if(session('warning'))
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle" aria-hidden="true"></i>{{ session('warning') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
     @endif

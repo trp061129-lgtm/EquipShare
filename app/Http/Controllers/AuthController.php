@@ -2,161 +2,100 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Auth\Events\Registered;
-use App\Http\Requests\AuthRequest;
-use App\Http\Requests\RegistrationRequest;
+use App\Exceptions\Auth0LoginRefused;
+use App\Exceptions\Auth0ManagementException;
 use App\Models\User;
+use App\Services\Auth0Management;
+use App\Services\Auth0UserResolver;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use App\Services\UserService;
-use App\Http\Resources\UserResource;
+use Illuminate\Support\Facades\Log;
+use Laravel\Socialite\Facades\Socialite;
+use Throwable;
 
+// Login e logout pelo Auth0 (a sessão depois do login é a sessão normal do Laravel)
 class AuthController extends Controller
 {
-    protected UserService $userService;
+    private const LOGIN_FAILED = 'Não foi possível iniciar sessão com o Auth0. Tente novamente.';
 
-    public function __construct(UserService $userService)
-    {
-        $this->userService = $userService;
+    public function __construct(
+        private Auth0UserResolver $resolver,
+        private Auth0Management $management,
+    ) {
     }
 
-    // API Methods - Authentication for API routes
-    public function loginApi(AuthRequest $request)
-    {
-        $credentials = $request->only('email', 'password');
-
-        // Auth::once valida sem criar sessão (as rotas da API não têm sessão)
-        if (Auth::once($credentials)) {
-            $user = Auth::user();
-
-            // 2FA: 1.º pedido sem código -> envia o código; 2.º pedido com o código -> devolve o token
-            if ($user->two_factor_enabled) {
-                if (!$request->filled('code')) {
-                    $user->sendTwoFactorCode();
-
-                    return response()->json([
-                        'two_factor_required' => true,
-                        'message' => 'Foi enviado um código de verificação para o seu email. Repita o pedido com o campo "code".',
-                    ], 202);
-                }
-
-                if (!$user->verifyTwoFactorCode($request->input('code'))) {
-                    return response()->json(['message' => 'Código de verificação inválido ou expirado.'], 422);
-                }
-            }
-
-            $token = $user->createToken('api');
-
-            return response()->json([
-                'token' => $token->plainTextToken,
-                'token_type' => 'Bearer',
-                'user' => new UserResource(Auth::user()),
-            ]);
-        }
-
-        return response()->json(['message' => 'Email ou senha inválidos.'], 401);
-    }
-
-    public function registerApi(RegistrationRequest $request)
-    {
-        $validated = $request->validated();
-
-        $user = $this->userService->createUser($validated);
-
-        $token = $user->createToken('api');
-
-        return response()->json([
-            'message' => 'Conta criada com sucesso!',
-            'user' => new UserResource($user),
-            'token' => $token->plainTextToken,
-        ], 201);
-    }
-
-    // Web Methods - Keep existing functionality
-    public function showLoginForm()
+    public function showLogin()
     {
         return view('auth.login');
     }
 
-    public function login(AuthRequest $request)
+    // Envia a pessoa para a página de login do Auth0
+    public function redirectToAuth0()
     {
-        $credentials = $request->only('email', 'password');
-
-        // Valida as credenciais sem iniciar sessão (pode ainda faltar o 2FA)
-        if (!Auth::validate($credentials)) {
-            return back()->withErrors([
-                'email' => 'As credenciais fornecidas não coincidem com os nossos registos.',
-            ])->onlyInput('email');
-        }
-
-        $user = User::where('email', $credentials['email'])->first();
-
-        // 2FA ativo: envia o código e pede-o antes de iniciar sessão
-        if ($user->two_factor_enabled) {
-            $user->sendTwoFactorCode();
-
-            $request->session()->put('two_factor.user_id', $user->id);
-            $request->session()->put('two_factor.remember', $request->boolean('remember'));
-
-            return redirect()->route('two-factor.show');
-        }
-
-        return $this->completeLogin($request, $user, $request->boolean('remember'));
+        return Socialite::driver('auth0')->scopes(['openid', 'profile', 'email'])->redirect();
     }
 
-    // Página onde se introduz o código 2FA
-    public function showTwoFactorForm(Request $request)
+    // O Auth0 devolve a pessoa aqui depois do login
+    public function handleCallback(Request $request): RedirectResponse
     {
-        if (!$request->session()->has('two_factor.user_id')) {
-            return redirect()->route('login');
+        // Cancelado ou recusado no Auth0
+        if ($request->has('error')) {
+            Log::info('Login Auth0 cancelado ou recusado', ['error' => $request->query('error')]);
+
+            return $this->backToLogin(self::LOGIN_FAILED);
         }
 
-        return view('auth.two-factor');
+        try {
+            $auth0User = Socialite::driver('auth0')->user();
+            $user = $this->resolver->resolve($auth0User);
+        } catch (Auth0LoginRefused $e) {
+            return $this->backToLogin($e->getMessage());
+        } catch (Throwable $e) {
+            // state inválido (pedido adulterado ou repetido), código expirado, Auth0 indisponível...
+            Log::warning('Falha no login pelo Auth0', ['exception' => $e::class, 'message' => $e->getMessage()]);
+
+            return $this->backToLogin(self::LOGIN_FAILED);
+        }
+
+        return $this->completeLogin($request, $user);
     }
 
-    // Verifica o código 2FA e conclui o login
-    public function verifyTwoFactor(Request $request)
+    // Termina a sessão na EquipShare e no Auth0 (senão o botão voltava a entrar sozinho)
+    public function logout(Request $request): RedirectResponse
     {
-        $request->validate([
-            'code' => ['required', 'digits:6'],
-        ]);
+        Auth::logout();
 
-        $user = User::find($request->session()->get('two_factor.user_id'));
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        $request->session()->flash('success', 'Sessão terminada com sucesso.');
 
-        if (!$user) {
-            return redirect()->route('login');
+        $domain = config('services.auth0.domain');
+        $clientId = config('services.auth0.client_id');
+
+        if (!$domain || !$clientId) {
+            return redirect()->route('home');
         }
 
-        if (!$user->verifyTwoFactorCode($request->input('code'))) {
-            return back()->withErrors(['code' => 'Código inválido ou expirado.']);
-        }
-
-        $remember = $request->session()->pull('two_factor.remember', false);
-        $request->session()->forget('two_factor.user_id');
-
-        return $this->completeLogin($request, $user, $remember);
+        return redirect()->away("https://{$domain}/v2/logout?" . http_build_query([
+            'client_id' => $clientId,
+            // O endereço público do site (APP_URL), igual ao registado em "Allowed Logout URLs" no Auth0
+            'returnTo' => rtrim((string) config('app.url'), '/'),
+        ]));
     }
 
-    // Envia um novo código 2FA
-    public function resendTwoFactor(Request $request)
+    private function completeLogin(Request $request, User $user): RedirectResponse
     {
-        $user = User::find($request->session()->get('two_factor.user_id'));
-
-        if (!$user) {
-            return redirect()->route('login');
-        }
-
-        $user->sendTwoFactorCode();
-
-        return back()->with('success', 'Foi enviado um novo código para o seu email.');
-    }
-
-    // Inicia a sessão e encaminha conforme o perfil
-    private function completeLogin(Request $request, User $user, bool $remember)
-    {
-        Auth::login($user, $remember);
+        Auth::login($user);
         $request->session()->regenerate();
+
+        // O site é a fonte dos perfis: corrige no Auth0 o que lá estiver diferente.
+        // Se o Auth0 falhar, a pessoa entra na mesma (fica corrigido num próximo login).
+        try {
+            $this->management->syncRole($user);
+        } catch (Auth0ManagementException $e) {
+            Log::warning('Não foi possível copiar o perfil para o Auth0 no login', ['user_id' => $user->id, 'message' => $e->getMessage()]);
+        }
 
         if ($user->isAdmin()) {
             return redirect()->intended(route('dashboard'));
@@ -165,33 +104,8 @@ class AuthController extends Controller
         return redirect()->intended(route('home'));
     }
 
-    public function showRegistrationForm()
+    private function backToLogin(string $message): RedirectResponse
     {
-        return view('auth.register');
-    }
-
-    public function register(RegistrationRequest $request)
-    {
-        $validated = $request->validated();
-
-        $user = $this->userService->createUser($validated);
-
-        // event(new Registered($user));
-
-        Auth::login($user);
-        // Nova sessão depois de entrar (evita reutilizar um ID de sessão anterior)
-        $request->session()->regenerate();
-
-        return redirect()->route('home')->with('success', 'Conta criada e sessão iniciada com sucesso!');
-    }
-
-    public function logout(Request $request)
-    {
-        Auth::logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect()->route('home')->with('success', 'Sessão terminada com sucesso.');
+        return redirect()->route('login')->with('error', $message);
     }
 }

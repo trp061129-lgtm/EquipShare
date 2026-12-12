@@ -88,17 +88,4 @@ class AccessControlTest extends TestCase
         $this->actingAs($user)->get("/users/{$user->id}/profile")->assertOk();
         $this->actingAs($user)->get("/users/{$other->id}/profile")->assertForbidden();
     }
-
-    public function test_registration_ignores_a_role_sent_in_the_form(): void
-    {
-        $this->post('/register', [
-            'name' => 'Teste',
-            'email' => 'novo@equipshare.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'role' => 'admin',
-        ])->assertRedirect('/');
-
-        $this->assertSame('user', User::where('email', 'novo@equipshare.com')->value('role'));
-    }
 }

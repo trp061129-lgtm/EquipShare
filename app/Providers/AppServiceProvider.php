@@ -4,8 +4,11 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use SocialiteProviders\Auth0\Auth0ExtendSocialite;
+use SocialiteProviders\Manager\SocialiteWasCalled;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -18,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // A interface usa Bootstrap 5: a paginação segue o mesmo estilo
         Paginator::useBootstrapFive();
+
+        // Login pelo Auth0: regista o driver 'auth0' no Socialite
+        Event::listen(SocialiteWasCalled::class, [Auth0ExtendSocialite::class, 'handle']);
 
         // Administrador: acesso total
         Gate::define('access-admin', function (User $user): bool {
