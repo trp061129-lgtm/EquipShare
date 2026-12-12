@@ -17,6 +17,7 @@ class UserService
             'email' => mb_strtolower(trim($data['email'])),
             'auth0_id' => $data['auth0_id'] ?? null,
             'email_verified_at' => $data['email_verified_at'] ?? null,
+            'avatar_url' => $data['avatar_url'] ?? null,
             'role' => $role,
         ]);
     }

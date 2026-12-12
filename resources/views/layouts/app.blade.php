@@ -80,7 +80,7 @@
                 @else
                     <li class="nav-item dropdown">
                         <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person-circle me-1" aria-hidden="true"></i>{{ Auth::user()->name }}
+                            @include('users._avatar', ['user' => Auth::user(), 'size' => 'sm', 'class' => 'me-1'])<span class="align-middle">{{ Auth::user()->name }}</span>
                             @if(Auth::user()->isAdmin())
                                 <span class="badge bg-danger ms-1">Admin</span>
                             @elseif(Auth::user()->isManager())

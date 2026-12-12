@@ -8,12 +8,15 @@
     </nav>
 
     <div class="es-page-header">
-        <div>
-            <h1>{{ $user->name }}</h1>
-            <p>
-                {{ $user->email }}
-                <span class="badge {{ $user->isAdmin() ? 'bg-danger' : ($user->isManager() ? 'bg-warning' : 'bg-secondary') }} ms-1">{{ $user->roleLabel() }}</span>
-            </p>
+        <div class="d-flex align-items-center gap-3">
+            @include('users._avatar', ['user' => $user, 'size' => 'lg'])
+            <div>
+                <h1>{{ $user->name }}</h1>
+                <p>
+                    {{ $user->email }}
+                    <span class="badge {{ $user->isAdmin() ? 'bg-danger' : ($user->isManager() ? 'bg-warning' : 'bg-secondary') }} ms-1">{{ $user->roleLabel() }}</span>
+                </p>
+            </div>
         </div>
         <p class="text-muted mb-0">Conta criada em {{ $user->created_at->format('d/m/Y') }}</p>
     </div>

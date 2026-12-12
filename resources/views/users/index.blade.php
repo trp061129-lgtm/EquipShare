@@ -28,6 +28,7 @@
                 @forelse($users as $user)
                     <tr>
                         <td class="ps-3">
+                            @include('users._avatar', ['user' => $user, 'size' => 'md', 'class' => 'me-2'])
                             <a href="{{ route('users.show', $user->id) }}" class="fw-bold text-decoration-none">{{ $user->name }}</a>
                             @if($user->id === auth()->id())
                                 <span class="small text-muted">(a sua conta)</span>

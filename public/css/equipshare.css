@@ -515,3 +515,19 @@ code {
     border-radius: .5rem;
     border: 1px solid var(--es-linha);
 }
+
+/* ---------- Fotografia de perfil (Auth0) ---------- */
+.es-avatar {
+    display: inline-block;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+    background: #e6edf3;
+}
+.es-avatar-icone { display: inline-block; line-height: 1; vertical-align: middle; }
+.es-avatar-sm { width: 1.6rem; height: 1.6rem; }
+.es-avatar-icone.es-avatar-sm { width: auto; height: auto; font-size: 1.1rem; }
+.es-avatar-md { width: 2.2rem; height: 2.2rem; }
+.es-avatar-icone.es-avatar-md { width: auto; height: auto; font-size: 1.6rem; color: var(--es-texto-suave); }
+.es-avatar-lg { width: 4rem; height: 4rem; }
+.es-avatar-icone.es-avatar-lg { width: auto; height: auto; font-size: 3.4rem; color: var(--es-texto-suave); }
