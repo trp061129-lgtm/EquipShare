@@ -99,9 +99,6 @@
                             <a class="dropdown-item" href="{{ route('users.edit', Auth::id()) }}">
                                 <i class="bi bi-person-gear me-2" aria-hidden="true"></i>Editar o meu perfil
                             </a>
-                            <a class="dropdown-item" href="{{ route('tokens.index') }}">
-                                <i class="bi bi-key me-2" aria-hidden="true"></i>Tokens da API
-                            </a>
 
                             <div class="dropdown-divider"></div>
 
