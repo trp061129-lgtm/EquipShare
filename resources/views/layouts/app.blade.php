@@ -10,7 +10,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- Tema da aplicação (cores, letra e ajustes ao Bootstrap) -->
-    <link href="{{ asset('css/equipshare.css') }}" rel="stylesheet">
+    {{-- ?v= muda quando o ficheiro muda: os browsers vão buscar a versão nova em vez da que têm em cache --}}
+    <link href="{{ asset('css/equipshare.css') }}?v={{ filemtime(public_path('css/equipshare.css')) }}" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
