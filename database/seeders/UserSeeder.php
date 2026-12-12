@@ -4,17 +4,18 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // Contas de exemplo: para entrar é preciso uma conta do Auth0 com o mesmo email.
+        // Para tornar administradora uma conta real: php artisan equipshare:admin email
+
         // Criar Utilizador Administrador Principal
         User::create([
             'name' => 'Administrador',
             'email' => 'admin@equipshare.com',
-            'password' => Hash::make('password'),
             'role' => 'admin',
         ]);
 
@@ -22,7 +23,6 @@ class UserSeeder extends Seeder
         User::create([
             'name' => 'Utilizador Teste',
             'email' => 'user@equipshare.com',
-            'password' => Hash::make('password'),
             'role' => 'user',
         ]);
 

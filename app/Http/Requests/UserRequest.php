@@ -12,13 +12,17 @@ class UserRequest extends FormRequest
         return true;
     }
 
+    // O email é guardado em minúsculas, como o do Auth0
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('email'))) {
+            $this->merge(['email' => mb_strtolower(trim($this->input('email')))]);
+        }
+    }
+
     public function rules(): array
     {
         $user = $this->route('user');
-        $isUpdate = $user !== null;
-
-        // Os formulários web pedem confirmação da password; a API não
-        $confirmed = $this->is('api/*') ? [] : ['confirmed'];
 
         $rules = [
             'name' => ['required', 'string', 'max:255'],
@@ -26,23 +30,24 @@ class UserRequest extends FormRequest
                 'required', 'string', 'email', 'max:255',
                 Rule::unique('users', 'email')->ignore($user?->id),
             ],
-            // Na edição a password é opcional
-            'password' => array_merge(
-                [$isUpdate ? 'nullable' : 'required', 'string', 'min:8'],
-                $confirmed
-            ),
         ];
 
-        // Ativar/desativar o 2FA (só na edição do próprio perfil)
-        if ($isUpdate) {
-            $rules['two_factor_enabled'] = ['sometimes', 'boolean'];
-        }
-
-        // O perfil só é escolhido quando o administrador cria uma conta na web
-        if ($this->routeIs('users.store')) {
-            $rules['role'] = ['required', Rule::in(['admin', 'manager'])];
+        // Só os administradores escolhem perfis (obrigatório ao criar na web; opcional na API e na edição)
+        if ($this->user()?->isAdmin()) {
+            $rules['role'] = [
+                $this->routeIs('users.store') ? 'required' : 'sometimes',
+                Rule::in(['admin', 'manager', 'user']),
+            ];
         }
 
         return $rules;
+    }
+
+    public function messages(): array
+    {
+        return [
+            'role.required' => 'Escolha o perfil da conta.',
+            'role.in' => 'O perfil tem de ser Administrador, Gestor/Técnico ou Utilizador.',
+        ];
     }
 }

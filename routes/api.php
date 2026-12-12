@@ -29,10 +29,7 @@ Route::get('/health', function () {
 Route::get('/equipment', [ApiEquipmentController::class, 'index'])->name('api.equipment.index');
 Route::get('/equipment/{equipment}', [ApiEquipmentController::class, 'show'])->name('api.equipment.show');
 
-// User API - Public registration/login only
-// Limitado a 5 tentativas por minuto (protege também o código 2FA)
-Route::post('/login', [App\Http\Controllers\AuthController::class, 'loginApi'])->middleware('throttle:5,1')->name('api.login');
-Route::post('/register', [App\Http\Controllers\AuthController::class, 'registerApi'])->name('api.register');
+// Tokens da API: criados por cada pessoa na página «Tokens da API» do site (o login é pelo Auth0)
 
 // Protected API routes (require authentication)
 Route::middleware('auth:sanctum')->group(function () {

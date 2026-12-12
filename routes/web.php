@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\ReservationController;
@@ -14,17 +15,12 @@ use App\Http\Controllers\DashboardController;
 // Página Inicial Pública
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Rotas de Login, Logout e Registrar
-Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-// Limitado a 5 tentativas por minuto, contra tentativas de adivinhar a palavra-passe
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
-
-// Verificação em dois passos (2FA) - limitada a poucas tentativas por minuto
-Route::get('/two-factor', [AuthController::class, 'showTwoFactorForm'])->name('two-factor.show');
-Route::post('/two-factor', [AuthController::class, 'verifyTwoFactor'])->middleware('throttle:5,1')->name('two-factor.verify');
-Route::post('/two-factor/resend', [AuthController::class, 'resendTwoFactor'])->middleware('throttle:3,1')->name('two-factor.resend');
-Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
-Route::post('/register', [AuthController::class, 'register']);
+// Login pelo Auth0 (só para quem ainda não tem sessão iniciada)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::get('/auth/redirect', [AuthController::class, 'redirectToAuth0'])->middleware('throttle:10,1')->name('auth0.redirect');
+    Route::get('/auth/callback', [AuthController::class, 'handleCallback'])->middleware('throttle:10,1')->name('auth0.callback');
+});
 
 // Catálogo de equipamentos: público (para reservar é preciso iniciar sessão)
 Route::get('equipment', [EquipmentController::class, 'index'])->name('equipment.index');
@@ -38,6 +34,11 @@ Route::middleware(['auth'])->group(function () {
     // Editar Perfil
     Route::get('users/{user}/profile', [UserController::class, 'edit'])->name('users.edit');
     Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
+
+    // Tokens pessoais da API
+    Route::get('tokens', [ApiTokenController::class, 'index'])->name('tokens.index');
+    Route::post('tokens', [ApiTokenController::class, 'store'])->middleware('throttle:10,1')->name('tokens.store');
+    Route::delete('tokens/{tokenId}', [ApiTokenController::class, 'destroy'])->whereNumber('tokenId')->name('tokens.destroy');
 
     // Gestão de Reservas (utilizadores criam e consultam as suas)
     Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');

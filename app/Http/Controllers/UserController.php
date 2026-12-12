@@ -2,13 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Exceptions\Auth0ManagementException;
 use App\Http\Requests\UserRequest;
+use App\Models\User;
+use App\Services\UserAdminService;
+use App\Services\UserService;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
+    private const AUTH0_ROLE_WARNING = 'Perfil atualizado no site, mas não foi possível atualizá-lo no Auth0. Será corrigido no próximo login desta pessoa.';
+
+    public function __construct(
+        private UserService $users,
+        private UserAdminService $admin,
+    ) {
+    }
+
     public function index()
     {
         $users = User::orderBy('name')->paginate(15);
@@ -20,23 +32,16 @@ class UserController extends Controller
         return view('users.create');
     }
 
+    // O administrador cria a conta com o perfil; a pessoa entra depois pelo Auth0 com este email
     public function store(UserRequest $request)
     {
         $validated = $request->validated();
 
-        // O administrador escolhe o perfil: Administrador ou Gestor/Técnico
-        User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => $validated['role'],
-        ]);
+        $this->users->createUser($validated, $validated['role']);
 
-        $label = $validated['role'] === 'manager' ? 'Gestor/Técnico' : 'Administrador';
-
-        return redirect()->route('users.index')->with('success', "{$label} criado com sucesso!");
+        return redirect()->route('users.index')
+            ->with('success', "Conta criada. {$validated['name']} entra pelo Auth0 com o email {$validated['email']}.");
     }
-
 
     public function show(User $user)
     {
@@ -47,48 +52,55 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        // Garante que o utilizador autenticado só pode aceder à sua própria página de edição
-        if (Auth::id() !== $user->id) {
-            abort(403, 'Ação não autorizada.');
-        }
+        $this->authorizeEdit($user);
 
         return view('users.edit', compact('user'));
     }
 
     public function update(UserRequest $request, User $user)
     {
-        // Garante que o utilizador autenticado só pode atualizar a sua própria conta
-        if (Auth::id() !== $user->id) {
-            abort(403, 'Ação não autorizada.');
-        }
+        $this->authorizeEdit($user);
 
         $validated = $request->validated();
+        $warning = null;
 
-        // Prepara os dados a atualizar
-        $data = [
+        // Primeiro o perfil (pode ser recusado: último administrador), depois os dados
+        if (array_key_exists('role', $validated) && !$this->admin->changeRole($user, $validated['role'])) {
+            $warning = self::AUTH0_ROLE_WARNING;
+        }
+
+        $user->update([
             'name' => $validated['name'],
             'email' => $validated['email'],
-        ];
+        ]);
 
-        // Se preencheu uma nova password, encripta-a e atualiza
-        if (!empty($validated['password'])) {
-            $data['password'] = Hash::make($validated['password']);
-        }
+        $redirect = Auth::id() === $user->id
+            ? redirect()->route('home')->with('success', 'Perfil atualizado com sucesso!')
+            : redirect()->route('users.index')->with('success', "Conta de {$user->name} atualizada.");
 
-        // Ativar/desativar a verificação em dois passos
-        if (array_key_exists('two_factor_enabled', $validated)) {
-            $data['two_factor_enabled'] = $validated['two_factor_enabled'];
-        }
-
-        $user->update($data);
-
-        return redirect()->route('home')->with('success', 'Perfil atualizado com sucesso!');
+        return $warning ? $redirect->with('warning', $warning) : $redirect;
     }
-
 
     public function destroy(User $user)
     {
-        $user->delete();
-        return redirect()->route('users.index')->with('success', 'Utilizador eliminado com sucesso.');
+        try {
+            $this->admin->delete(Auth::user(), $user);
+        } catch (ValidationException $e) {
+            return back()->with('error', collect($e->errors())->flatten()->first());
+        } catch (Auth0ManagementException $e) {
+            Log::warning('Não foi possível apagar a conta no Auth0', ['user_id' => $user->id, 'message' => $e->getMessage()]);
+
+            return back()->with('error', 'Não foi possível apagar a conta no Auth0. A conta não foi removida; tente de novo.');
+        }
+
+        return redirect()->route('users.index')->with('success', 'Conta apagada.');
+    }
+
+    // Cada pessoa edita o próprio perfil; o administrador edita qualquer conta
+    private function authorizeEdit(User $user): void
+    {
+        if (Auth::id() !== $user->id && !Auth::user()->isAdmin()) {
+            abort(403, 'Ação não autorizada.');
+        }
     }
 }

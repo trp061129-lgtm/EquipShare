@@ -6,10 +6,10 @@
     <div class="es-page-header">
         <div>
             <h1>Utilizadores</h1>
-            <p>Contas registadas e o perfil de cada uma. Estudantes e docentes criam a conta sozinhos; administradores e gestores são criados aqui.</p>
+            <p>Contas registadas e o perfil de cada uma. Quem entra pelo Auth0 fica com uma conta de Utilizador; aqui muda-se o perfil ou cria-se uma conta antes do primeiro login.</p>
         </div>
         <a href="{{ route('users.create') }}" class="btn btn-primary">
-            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Criar administrador ou gestor
+            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Criar conta
         </a>
     </div>
 
@@ -45,8 +45,9 @@
                         </td>
                         <td class="text-end pe-3 text-nowrap">
                             <a href="{{ route('users.show', $user->id) }}" class="btn btn-sm btn-outline-secondary btn-icon" title="Ver" aria-label="Ver {{ $user->name }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                            <a href="{{ route('users.edit', $user->id) }}" class="btn btn-sm btn-outline-secondary btn-icon" title="Editar" aria-label="Editar {{ $user->name }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                             @if($user->id !== auth()->id())
-                                <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Apagar a conta de {{ $user->name }}? As reservas e os empréstimos desta pessoa também são apagados.');">
+                                <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="d-inline" onsubmit="return confirm({{ Js::from('Apagar a conta de ' . $user->name . '? A conta também é apagada no Auth0, e as reservas e os empréstimos desta pessoa são apagados.') }});">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Apagar" aria-label="Apagar {{ $user->name }}"><i class="bi bi-trash3" aria-hidden="true"></i></button>

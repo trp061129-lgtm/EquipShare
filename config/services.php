@@ -35,4 +35,26 @@ return [
         ],
     ],
 
+    // Login pelo Auth0 (Laravel Socialite + socialiteproviders/auth0)
+    'auth0' => [
+        'client_id' => env('AUTH0_CLIENT_ID'),
+        'client_secret' => env('AUTH0_CLIENT_SECRET'),
+        'redirect' => env('AUTH0_REDIRECT_URI') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/auth/callback',
+        // Aceita o domínio com ou sem https:// e sem barra final
+        'domain' => preg_replace('#^https?://#', '', rtrim((string) env('AUTH0_DOMAIN'), '/')) ?: null,
+        'base_url' => env('AUTH0_DOMAIN') ? 'https://' . preg_replace('#^https?://#', '', rtrim((string) env('AUTH0_DOMAIN'), '/')) : null,
+    ],
+
+    // Management API do Auth0 (aplicação "Machine to Machine"): apagar contas e copiar perfis
+    'auth0_management' => [
+        'client_id' => env('AUTH0_MANAGEMENT_CLIENT_ID'),
+        'client_secret' => env('AUTH0_MANAGEMENT_CLIENT_SECRET'),
+        // Nome de cada perfil da EquipShare no Auth0 (User Management → Roles)
+        'roles' => [
+            'admin' => env('AUTH0_ROLE_ADMIN') ?: 'Administrador',
+            'manager' => env('AUTH0_ROLE_MANAGER') ?: 'Gestor',
+            'user' => env('AUTH0_ROLE_USER') ?: 'Utilizador',
+        ],
+    ],
+
 ];
