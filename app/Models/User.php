@@ -21,6 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'auth0_id',
+        'avatar_url',
         'email_verified_at',
         'role',
     ];

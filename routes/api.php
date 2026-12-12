@@ -29,7 +29,7 @@ Route::get('/health', function () {
 Route::get('/equipment', [ApiEquipmentController::class, 'index'])->name('api.equipment.index');
 Route::get('/equipment/{equipment}', [ApiEquipmentController::class, 'show'])->name('api.equipment.show');
 
-// Tokens da API: criados por cada pessoa na página «Tokens da API» do site (o login é pelo Auth0)
+// Rotas protegidas: usadas a partir do próprio site, com a sessão de quem entrou pelo Auth0 (Sanctum, statefulApi)
 
 // Protected API routes (require authentication)
 Route::middleware('auth:sanctum')->group(function () {

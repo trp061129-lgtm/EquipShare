@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\ReservationController;
@@ -34,11 +33,6 @@ Route::middleware(['auth'])->group(function () {
     // Editar Perfil
     Route::get('users/{user}/profile', [UserController::class, 'edit'])->name('users.edit');
     Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
-
-    // Tokens pessoais da API
-    Route::get('tokens', [ApiTokenController::class, 'index'])->name('tokens.index');
-    Route::post('tokens', [ApiTokenController::class, 'store'])->middleware('throttle:10,1')->name('tokens.store');
-    Route::delete('tokens/{tokenId}', [ApiTokenController::class, 'destroy'])->whereNumber('tokenId')->name('tokens.destroy');
 
     // Gestão de Reservas (utilizadores criam e consultam as suas)
     Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
