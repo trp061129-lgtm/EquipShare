@@ -52,13 +52,33 @@ class Auth0LoginTest extends TestCase
         Socialite::shouldReceive('driver')->with('auth0')->andReturn($provider);
     }
 
-    public function test_login_page_only_offers_auth0(): void
+    public function test_login_goes_straight_to_auth0(): void
     {
-        $this->get('/login')
+        $this->get('/login')->assertRedirect(route('auth0.redirect'));
+    }
+
+    public function test_login_page_shows_the_error_instead_of_redirecting(): void
+    {
+        $this->withSession(['error' => 'Confirme o seu email no Auth0 antes de entrar.'])
+            ->get('/login')
             ->assertOk()
+            ->assertSee('Confirme o seu email no Auth0 antes de entrar.')
             ->assertSee('Entrar com Auth0')
             ->assertSee(route('auth0.redirect'), false)
             ->assertDontSee('name="password"', false);
+    }
+
+    public function test_a_refused_login_stops_on_the_login_page_without_looping(): void
+    {
+        $this->auth0Returns(['sub' => 'auth0|pendente', 'name' => 'Pendente', 'email' => 'pendente@uac.pt', 'email_verified' => false]);
+
+        $this->followingRedirects()
+            ->get('/auth/callback?code=abc&state=xyz')
+            ->assertOk()
+            ->assertSee('Confirme o seu email no Auth0 antes de entrar.')
+            ->assertSee('Entrar com Auth0');
+
+        $this->assertGuest();
     }
 
     public function test_redirect_sends_to_auth0(): void

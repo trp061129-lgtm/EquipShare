@@ -25,8 +25,14 @@ class AuthController extends Controller
     ) {
     }
 
-    public function showLogin()
+    // Vai direto para o Auth0; a página só aparece quando há um erro de login para mostrar
+    // (assim a mensagem é vista e não há um ciclo Auth0 → recusa → Auth0 com a sessão do Auth0 ainda ativa)
+    public function showLogin(Request $request)
     {
+        if (!$request->session()->has('error')) {
+            return redirect()->route('auth0.redirect');
+        }
+
         return view('auth.login');
     }
 
