@@ -1,0 +1,56 @@
+# Corre a suite de testes (unitários e de integração) em cada pull request
+# e em cada push para o main. Os testes usam SQLite em memória (phpunit.xml),
+# por isso não é preciso MySQL nem nenhum segredo.
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Um push novo num PR cancela a execução anterior desse PR; no main corre sempre até ao fim
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  testes:
+    name: PHPUnit (PHP 8.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Obter o código
+        uses: actions/checkout@v6
+
+      - name: Instalar o PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3, gd, intl, fileinfo
+          coverage: none
+
+      - name: Descobrir a pasta da cache do Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache do Composer
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Instalar as dependências
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Preparar o .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Correr os testes
+        run: php artisan test
