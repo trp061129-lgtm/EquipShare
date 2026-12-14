@@ -68,8 +68,6 @@ API RESTful (CRUD).
 
 Alertas de devoluções
 
-Assistente de IA
-
 Testes das funcionalidades (unit, integration, regression, system)
 
 6. Documentação e Entregáveis Complementares
