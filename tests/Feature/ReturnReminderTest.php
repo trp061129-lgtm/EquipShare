@@ -102,7 +102,8 @@ class ReturnReminderTest extends TestCase
     public function test_my_reservations_page_shows_loans_alerts_and_only_the_users_own_records(): void
     {
         $this->loan(['expected_return_at' => now()->subHour(), 'status' => 'overdue']);
-        $other = Equipment::factory()->create();
+        // Nome fora do catálogo: a factory escolhe nomes ao acaso e podia repetir o de outro equipamento
+        $other = Equipment::factory()->create(['name' => 'Equipamento de outro utilizador']);
         Loan::factory()->create([
             'user_id' => User::factory()->create()->id,
             'serial_number' => $other->serial_number,
