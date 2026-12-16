@@ -45,48 +45,6 @@ No site, carregue em **Entrar** e, na página do Auth0, use **Continue with Goog
 - Laravel Cloud (alojamento, base de dados, bucket de imagens e scheduler)
 - PHPUnit e GitHub Actions
 
-## Instalação local
-
-Requisitos: PHP 8.2+, Composer e uma aplicação no Auth0.
-
-```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-php artisan storage:link
-php artisan serve
-```
-
-No `.env`, preencha as variáveis do Auth0:
-
-```dotenv
-AUTH0_DOMAIN=
-AUTH0_CLIENT_ID=
-AUTH0_CLIENT_SECRET=
-# Opcional: sincronização de perfis e remoção de contas no Auth0
-AUTH0_MANAGEMENT_CLIENT_ID=
-AUTH0_MANAGEMENT_CLIENT_SECRET=
-```
-
-No Auth0, registe `http://localhost:8000/auth/callback` em *Allowed Callback URLs* e `http://localhost:8000` em *Allowed Logout URLs*.
-
-Para dar o perfil de administrador a uma conta (depois de essa pessoa entrar uma vez pelo Auth0):
-
-```bash
-php artisan equipshare:admin email@exemplo.com
-```
-
-### Tarefas agendadas
-
-Os comandos `loans:mark-overdue` (marca os empréstimos em atraso) e `loans:send-reminders` (envia os avisos de devolução) correm de hora a hora. Localmente:
-
-```bash
-php artisan schedule:work
-```
-
-Com `MAIL_MAILER=log`, os emails não são enviados e ficam em `storage/logs/laravel.log`.
-
 ## Testes
 
 ```bash
