@@ -48,8 +48,4 @@ No site, carregue em **Entrar** e, na página do Auth0, use **Continue with Goog
 
 ## Testes
 
-```bash
-php artisan test
-```
-
-Os testes usam SQLite em memória e simulam o Auth0. Correm também no GitHub Actions em cada pull request e em cada push para o `main`.
+Os testes (PHPUnit, de funcionalidade e unitários) correm automaticamente no GitHub Actions, no workflow [`.github/workflows/testes.yml`](.github/workflows/testes.yml), em cada pull request e em cada push para o `main`. Usam SQLite em memória e simulam o Auth0, por isso não dependem de serviços externos.
