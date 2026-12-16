@@ -1,59 +1,96 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# EquipShare
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Plataforma Web para gestão e partilha de equipamentos de uma instituição: catálogo e pesquisa, reservas, empréstimos, devoluções, indisponibilidades (manutenção, avarias) e dashboard.
 
-## About Laravel
+Projeto de Programação Web · Licenciatura em Informática · FCT – Universidade dos Açores · 2026/2027
+Grupo: António Reis e Tomás Pacheco
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Site:** https://equipshare-production-czfb1m.laravel.cloud/
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Conta de administrador (para avaliação)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+No site, carregue em **Entrar** e, na página do Auth0, use **Continue with Google** com esta conta:
 
-## Learning Laravel
+| | |
+|---|---|
+| Email | equipshare1@gmail.com |
+| Palavra-passe | equipshare123% |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Funcionalidades
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Catálogo público** com pesquisa por nome ou n.º de série e filtros por categoria e estado (combinados), com 12 equipamentos por página.
+- **Reservas:** o utilizador pede um período; o administrador aprova, rejeita ou cancela; as datas são verificadas contra reservas aprovadas, empréstimos em aberto e indisponibilidades.
+- **Empréstimos e devoluções:** a reserva aprovada converte-se em empréstimo no levantamento; a devolução regista a condição e quem recebeu, e uma devolução danificada abre uma indisponibilidade.
+- **Estado do equipamento calculado** a partir dos registos (disponível, emprestado, em manutenção, retirado).
+- **Alertas de devolução** por email 24 h antes do prazo e quando o empréstimo fica em atraso, e na página "As minhas reservas".
+- **Dashboard** da gestão com métricas e ocupação por categoria.
+- **Login pelo Auth0** (incluindo verificação em dois passos) e três perfis: Utilizador, Gestor/Técnico e Administrador.
+- **API RESTful** em `/api` (33 rotas JSON com API Resources).
 
-## Laravel Sponsors
+## Perfis
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| Perfil | Pode |
+|---|---|
+| Visitante | Ver a página inicial, o catálogo e o detalhe dos equipamentos |
+| Utilizador | Pedir reservas e ver as suas reservas, empréstimos, histórico e alertas; editar o perfil |
+| Gestor/Técnico | O mesmo, mais registar devoluções e gerir indisponibilidades |
+| Administrador | Tudo, incluindo equipamentos, aprovação de reservas, empréstimos, utilizadores e dashboard |
 
-### Premium Partners
+## Tecnologias
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+- PHP 8.2+ e Laravel 12 (Eloquent, Migrations, Factories, Seeders, Form Requests, API Resources, Gates)
+- MySQL (produção) e SQLite (desenvolvimento e testes)
+- Blade, Bootstrap 5.3 e Bootstrap Icons
+- Auth0 (Laravel Socialite) para autenticação e Laravel Sanctum para a API
+- Laravel Cloud (alojamento, base de dados, bucket de imagens e scheduler)
+- PHPUnit e GitHub Actions
 
-## Contributing
+## Instalação local
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Requisitos: PHP 8.2+, Composer e uma aplicação no Auth0.
 
-## Code of Conduct
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+No `.env`, preencha as variáveis do Auth0:
 
-## Security Vulnerabilities
+```dotenv
+AUTH0_DOMAIN=
+AUTH0_CLIENT_ID=
+AUTH0_CLIENT_SECRET=
+# Opcional: sincronização de perfis e remoção de contas no Auth0
+AUTH0_MANAGEMENT_CLIENT_ID=
+AUTH0_MANAGEMENT_CLIENT_SECRET=
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+No Auth0, registe `http://localhost:8000/auth/callback` em *Allowed Callback URLs* e `http://localhost:8000` em *Allowed Logout URLs*.
 
-## License
+Para dar o perfil de administrador a uma conta (depois de essa pessoa entrar uma vez pelo Auth0):
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan equipshare:admin email@exemplo.com
+```
+
+### Tarefas agendadas
+
+Os comandos `loans:mark-overdue` (marca os empréstimos em atraso) e `loans:send-reminders` (envia os avisos de devolução) correm de hora a hora. Localmente:
+
+```bash
+php artisan schedule:work
+```
+
+Com `MAIL_MAILER=log`, os emails não são enviados e ficam em `storage/logs/laravel.log`.
+
+## Testes
+
+```bash
+php artisan test
+```
+
+Os testes usam SQLite em memória e simulam o Auth0. Correm também no GitHub Actions em cada pull request e em cada push para o `main`.
