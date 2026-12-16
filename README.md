@@ -43,6 +43,7 @@ No site, carregue em **Entrar** e, na página do Auth0, use **Continue with Goog
 - Blade, Bootstrap 5.3 e Bootstrap Icons
 - Auth0 (Laravel Socialite) para autenticação e Laravel Sanctum para a API
 - Laravel Cloud (alojamento, base de dados, bucket de imagens e scheduler)
+- Email por SMTP (Laravel Notifications) para os avisos de devolução
 - PHPUnit e GitHub Actions
 
 ## Testes
